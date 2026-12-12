@@ -1,540 +1,352 @@
-// ==========================================
-// SMART COLLEGE NAVIGATION
-// Kishkinda University
-// ==========================================
+// Smart College Navigation - Kishkinda University
+// Search -> "where are you now?" -> shortest route (Dijkstra on the server) -> map line + text steps
 
-const places = [
-    {
-        name: "Main Entrance",
-        category: "Entrance",
-        floor: 0,
-        location: "Central Wing",
-        description: "Main entry point of the college building."
-    },
-    {
-        name: "Main Stairs",
-        category: "Stairs",
-        floor: 0,
-        location: "Central Wing",
-        description: "Stairs for moving between floors."
-    },
-    {
-        name: "Left Wing Lift",
-        category: "Lift",
-        floor: 0,
-        location: "Left Wing",
-        description: "Lift access in the left wing."
-    },
-    {
-        name: "Central Left Lift",
-        category: "Lift",
-        floor: 0,
-        location: "Central Wing",
-        description: "Lift on the left side of the central stairs."
-    },
-    {
-        name: "Central Right Lift",
-        category: "Lift",
-        floor: 0,
-        location: "Central Wing",
-        description: "Lift on the right side of the central stairs."
-    },
-    {
-        name: "Right Wing Lift",
-        category: "Lift",
-        floor: 0,
-        location: "Right Wing",
-        description: "Lift access in the right wing."
-    },
-    {
-        name: "Admission Counter",
-        category: "Admission Counter",
-        floor: 0,
-        location: "Ground Floor",
-        description: "For admission-related enquiries."
-    },
-    {
-        name: "Auditorium",
-        category: "Auditorium",
-        floor: 0,
-        location: "College Building",
-        description: "For college events and seminars."
-    },
-    {
-        name: "Classroom C101",
-        category: "Classroom",
-        floor: 0,
-        location: "Left Wing",
-        description: "Classroom location."
-    },
-    {
-        name: "Electronics Laboratory",
-        category: "Laboratory",
-        floor: 1,
-        location: "Left Wing",
-        description: "Electronics practical laboratory."
-    },
-    {
-        name: "Washroom",
-        category: "Washroom",
-        floor: 1,
-        location: "Corridor",
-        description: "Washroom facility."
-    },
-    {
-        name: "Faculty Cabin",
-        category: "Faculty Cabin",
-        floor: 2,
-        location: "Central Wing",
-        description: "Faculty consultation area."
-    },
-    {
-        name: "Department Office",
-        category: "Department",
-        floor: 2,
-        location: "Right Wing",
-        description: "Department office."
-    },
-    {
-        name: "Library",
-        category: "Library",
-        floor: 3,
-        location: "Right Wing",
-        description: "Books and study resources."
-    }
-];
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
 
-const floorNames = [
-    "Ground Floor",
-    "First Floor",
-    "Second Floor",
-    "Third Floor",
-    "Fourth Floor"
-];
+let FLOOR = null;          // data from /api/floor
+let ROOMS = {};            // id -> room
+let destination = null;
+let startRoom = null;
 
-let currentDestination = null;
-let currentDestinationFloor = 0;
+// ---------- schematic geometry (not to scale) ----------
+const GEO = {
+    left:  { pts: [[420, 520], [250, 170], [50, 470]],  ref: [250, 440] },
+    right: { pts: [[580, 520], [750, 170], [950, 470]], ref: [750, 440] },
+};
+const MS_BOX = { x: 450, y: 508, w: 100, h: 48 };
+const BAL_BOX = { x: 410, y: 566, w: 180, h: 46 };
+const SLOT = 48, DEPTH = 52, HALF_CORR = 17;
 
+function seg(wing, s) {
+    const [p0, p1, p2] = GEO[wing].pts;
+    const bend = FLOOR.bend_s, end = FLOOR.wing_end_s;
+    return s <= bend ? [p0, p1, s / bend] : [p1, p2, (s - bend) / (end - bend)];
+}
+function wingPoint(wing, s) {
+    const [a, b, t] = seg(wing, s);
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+function wingDir(wing, s) {
+    const [a, b] = seg(wing, s);
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy);
+    return [dx / len, dy / len];
+}
+function innerNormal(wing, s) {
+    const [dx, dy] = wingDir(wing, s);
+    let n = [-dy, dx];
+    const p = wingPoint(wing, s), r = GEO[wing].ref;
+    if ((r[0] - p[0]) * n[0] + (r[1] - p[1]) * n[1] < 0) n = [-n[0], -n[1]];
+    return n;
+}
+function roomCenter(room) {
+    if (room.id === "F2-MS") return [MS_BOX.x + MS_BOX.w / 2, MS_BOX.y + MS_BOX.h / 2];
+    if (room.id === "F2-BAL") return [BAL_BOX.x + BAL_BOX.w / 2, BAL_BOX.y + BAL_BOX.h / 2];
+    const p = wingPoint(room.wing, room.s), n = innerNormal(room.wing, room.s);
+    const k = (room.side === "inner" ? 1 : -1) * (HALF_CORR + DEPTH / 2 + 1);
+    return [p[0] + n[0] * k, p[1] + n[1] * k];
+}
+function nodePoint(id) {
+    if (ROOMS[id]) return roomCenter(ROOMS[id]);
+    const [wing, s] = id.split("@");
+    return wingPoint(wing, parseFloat(s));
+}
 
-// ==========================================
-// FLOOR SELECTION
-// ==========================================
+// ---------- svg helpers ----------
+function el(name, attrs, parent) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+}
+function labelLines(text) {
+    const i = text.lastIndexOf(" ");
+    return text.length > 7 && i > 0 ? [text.slice(0, i), text.slice(i + 1)] : [text];
+}
+function addLabel(g, text) {
+    const t = el("text", { "text-anchor": "middle", "font-size": 9.5 }, g);
+    const lines = labelLines(text);
+    lines.forEach((line, i) => {
+        const ts = el("tspan", { x: 0, y: (i - (lines.length - 1) / 2) * 10 + 3 }, t);
+        ts.textContent = line;
+    });
+}
 
-function selectFloor(floor) {
-    floor = Number(floor);
+// ---------- draw the floor ----------
+function drawMap() {
+    const svg = $("map");
+    svg.replaceChildren();
+    const base = el("g", {}, svg);
 
-    if (!Number.isInteger(floor) ||
-        floor < 0 ||
-        floor >= floorNames.length) {
+    ["left", "right"].forEach((wing) => {
+        el("polyline", { points: GEO[wing].pts.map((p) => p.join(",")).join(" "), class: "corridor" }, base);
+    });
+    el("rect", { x: BAL_BOX.x, y: BAL_BOX.y, width: BAL_BOX.w, height: BAL_BOX.h, rx: 6, class: "balcony" }, base);
+    const bt = el("text", { x: BAL_BOX.x + BAL_BOX.w / 2, y: BAL_BOX.y + BAL_BOX.h / 2 + 4, "text-anchor": "middle", class: "centre-label" }, base);
+    bt.textContent = "Balcony";
+
+    FLOOR.rooms.forEach((room) => {
+        const [cx, cy] = roomCenter(room);
+        const g = el("g", { class: "rm cat-" + room.category, "data-id": room.id, tabindex: 0, role: "button", "aria-label": room.name }, base);
+        if (room.wing === "centre") {
+            if (room.id === "F2-MS") {
+                el("rect", { x: MS_BOX.x, y: MS_BOX.y, width: MS_BOX.w, height: MS_BOX.h, rx: 6 }, g);
+                const t = el("text", { x: cx, y: cy + 4, "text-anchor": "middle", "font-size": 12 }, g);
+                t.textContent = "Main Stairs";
+            } else {
+                el("rect", { x: BAL_BOX.x, y: BAL_BOX.y, width: BAL_BOX.w, height: BAL_BOX.h, rx: 6, class: "hit" }, g);
+            }
+        } else {
+            let a = (Math.atan2(...wingDir(room.wing, room.s).reverse()) * 180) / Math.PI;
+            if (a > 90) a -= 180;
+            if (a < -90) a += 180;
+            g.setAttribute("transform", `translate(${cx} ${cy}) rotate(${a})`);
+            el("rect", { x: -SLOT / 2, y: -DEPTH / 2, width: SLOT, height: DEPTH, rx: 4 }, g);
+            addLabel(g, room.short || room.name);
+        }
+        g.addEventListener("click", () => chooseDestination(room));
+        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseDestination(room); } });
+    });
+    el("g", { id: "routeLayer" }, svg);
+}
+
+function markRooms() {
+    document.querySelectorAll("#map .rm").forEach((g) => {
+        g.classList.toggle("is-start", !!startRoom && g.dataset.id === startRoom.id);
+        g.classList.toggle("is-dest", !!destination && g.dataset.id === destination.id);
+    });
+}
+
+function drawRoute(path) {
+    const layer = $("routeLayer");
+    layer.replaceChildren();
+    const pts = path.map(nodePoint);
+    // keep the start/end dots near each room's door so the room label stays readable
+    const toDoor = (i, j) => [pts[j][0] + (pts[i][0] - pts[j][0]) * 0.4, pts[j][1] + (pts[i][1] - pts[j][1]) * 0.4];
+    pts[0] = toDoor(0, 1);
+    pts[pts.length - 1] = toDoor(pts.length - 1, pts.length - 2);
+    const d = pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+    el("polyline", { points: d, class: "route-under" }, layer);
+    el("polyline", { points: d, class: "route-line" }, layer);
+    const [sx, sy] = pts[0], [ex, ey] = pts[pts.length - 1];
+    el("circle", { cx: sx, cy: sy, r: 10, class: "pulse" }, layer);
+    el("circle", { cx: sx, cy: sy, r: 6, class: "dot-start" }, layer);
+    el("circle", { cx: ex, cy: ey, r: 7, class: "dot-end" }, layer);
+}
+
+// ---------- search with suggestions ----------
+let timer = null, hits = [], active = -1;
+
+function wingName(w) { return w === "left" ? "Left wing" : w === "right" ? "Right wing" : "Centre"; }
+
+async function runSearch(q) {
+    if (!q.trim()) { hideSuggestions(); return; }
+    try {
+        const r = await fetch("/api/search?q=" + encodeURIComponent(q));
+        hits = await r.json();
+    } catch (e) {
+        $("status").textContent = "Could not reach the server. Check your connection and try again.";
         return;
     }
-
-    const title = document.getElementById("floorTitle");
-    const description = document.getElementById("mapDescription");
-
-    if (title) {
-        title.textContent = floorNames[floor];
+    renderSuggestions();
+}
+function renderSuggestions() {
+    const ul = $("suggestions");
+    ul.replaceChildren();
+    active = -1;
+    if (!hits.length) {
+        $("status").textContent = "No match found. Try a room number like CR 34, or words like lab, lift, washroom.";
+        hideSuggestions();
+        return;
     }
+    $("status").textContent = "";
+    hits.forEach((h, i) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "option");
+        li.innerHTML = "<strong></strong><span></span>";
+        li.firstChild.textContent = h.name;
+        li.lastChild.textContent = wingName(h.wing);
+        li.addEventListener("mousedown", (e) => { e.preventDefault(); pick(i); });
+        ul.appendChild(li);
+    });
+    ul.hidden = false;
+    $("searchInput").setAttribute("aria-expanded", "true");
+}
+function hideSuggestions() {
+    $("suggestions").hidden = true;
+    $("searchInput").setAttribute("aria-expanded", "false");
+}
+function pick(i) {
+    const h = hits[i];
+    if (!h) return;
+    hideSuggestions();
+    chooseDestination(ROOMS[h.id]);
+}
+function moveActive(step) {
+    const items = $("suggestions").children;
+    if (!items.length) return;
+    if (active >= 0) items[active].classList.remove("hl");
+    active = (active + step + items.length) % items.length;
+    items[active].classList.add("hl");
+}
 
-    if (description) {
-        description.textContent =
-            "Showing the demonstration layout for " +
-            floorNames[floor] +
-            ". Room positions must be verified against the actual college plan.";
-    }
+// ---------- destination -> start -> route ----------
+function chooseDestination(room) {
+    destination = room;
+    startRoom = null;
+    $("searchInput").value = room.name;
+    $("status").textContent = "";
+    $("steps").replaceChildren();
+    $("stepsTitle").hidden = true;
+    $("routeLayer").replaceChildren();
+    markRooms();
+    openStartDialog();
+}
 
-    document.querySelectorAll(".floor-grid button")
-        .forEach(function(button, index) {
-            button.classList.toggle("active-floor", index === floor);
-            button.setAttribute(
-                "aria-pressed",
-                index === floor ? "true" : "false"
-            );
+function openStartDialog() {
+    $("dlgSub").textContent = "Pick the landmark closest to you. We will show the shortest route to " + destination.name + ".";
+    $("startFilter").value = "";
+    renderStartOptions("");
+    const dlg = $("startDialog");
+    if (!dlg.open) dlg.showModal();
+    $("startFilter").focus();
+}
+
+function renderStartOptions(filter) {
+    const f = filter.trim().toLowerCase().replace(/\s+/g, "");
+    const options = FLOOR.rooms.filter((r) => r.id !== destination.id &&
+        (!f || (r.name + r.category).toLowerCase().replace(/\s+/g, "").includes(f)));
+
+    const quick = $("quick");
+    quick.replaceChildren();
+    if (!f) {
+        ["F2-MS", "F2-L-LIFT1", "F2-R-LIFT2", "F2-L-LIFT3", "F2-R-LIFT4"].forEach((id) => {
+            if (id === destination.id) return;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = ROOMS[id].name;
+            b.addEventListener("click", () => setStart(ROOMS[id]));
+            quick.appendChild(b);
         });
+    }
 
-    // Highlight only destinations listed on the selected floor.
-    document.querySelectorAll(".room").forEach(function(button) {
-        button.classList.remove("selected");
-        button.removeAttribute("aria-current");
+    const list = $("startList");
+    list.replaceChildren();
+    [["centre", "Centre"], ["left", "Left wing"], ["right", "Right wing"]].forEach(([wing, title]) => {
+        const group = options.filter((r) => r.wing === wing).sort((a, b) => (a.s || 0) - (b.s || 0));
+        if (!group.length) return;
+        const h = document.createElement("h4");
+        h.textContent = title;
+        list.appendChild(h);
+        group.forEach((r) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = r.name;
+            b.addEventListener("click", () => setStart(r));
+            list.appendChild(b);
+        });
     });
+    if (!options.length) list.textContent = "No landmark matches. Try another word.";
+}
 
-    if (currentDestinationFloor !== floor) {
-        currentDestination = null;
+function setStart(room) {
+    startRoom = room;
+    $("startDialog").close();
+    getRoute();
+}
 
-        const routeResult = document.getElementById("routeResult");
-        const routePath = document.getElementById("routePath");
-
-        if (routeResult) {
-            routeResult.textContent =
-                "📍 Select a destination on " + floorNames[floor] + ".";
-        }
-
-        if (routePath) {
-            routePath.classList.remove("active");
-            routePath.textContent =
-                "📍 Select a destination to preview your route.";
-        }
+async function getRoute() {
+    if (!startRoom || !destination) return;
+    markRooms();
+    try {
+        const r = await fetch("/api/route?from=" + encodeURIComponent(startRoom.id) + "&to=" + encodeURIComponent(destination.id));
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "route failed");
+        showRoute(data);
+    } catch (e) {
+        $("status").textContent = "Could not find a route. Please pick another starting point.";
     }
 }
 
+function showRoute(data) {
+    $("fromName").textContent = startRoom.name;
+    $("toName").textContent = destination.name;
+    $("routeHead").hidden = false;
+    drawRoute(data.path);
 
-// ==========================================
-// FIND DESTINATIONS
-// ==========================================
-
-function findPlace(query) {
-    const searchText = query.trim().toLowerCase();
-
-    if (!searchText) {
-        return null;
-    }
-
-    // Exact destination name.
-    let match = places.find(function(place) {
-        return place.name.toLowerCase() === searchText;
+    const ol = $("steps");
+    ol.replaceChildren();
+    data.steps.forEach((text, i) => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        if (i === 0) li.className = "first";
+        else if (i === data.steps.length - 1) li.className = "last";
+        else if (/^(You will pass|The corridor bends)/.test(text)) li.className = "note";
+        ol.appendChild(li);
     });
-
-    if (match) {
-        return match;
-    }
-
-    // Exact category: return the first matching destination.
-    match = places.find(function(place) {
-        return place.category.toLowerCase() === searchText;
-    });
-
-    if (match) {
-        return match;
-    }
-
-    // Partial destination or location match.
-    return places.find(function(place) {
-        return place.name.toLowerCase().includes(searchText) ||
-               place.category.toLowerCase().includes(searchText) ||
-               place.location.toLowerCase().includes(searchText);
-    }) || null;
+    $("stepsTitle").hidden = false;
+    $("map").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
-
-// ==========================================
-// SEARCH
-// ==========================================
-
-function searchPlace() {
-    const input = document.getElementById("searchInput");
-    const result = document.getElementById("result");
-
-    if (!input || !result) {
-        return;
-    }
-
-    const query = input.value.trim();
-
-    if (!query) {
-        result.textContent = "Please enter a destination.";
-        return;
-    }
-
-    const place = findPlace(query);
-
-    if (!place) {
-        result.textContent =
-            "Destination not found. Try Library, Classroom C101, " +
-            "Faculty Cabin, Lift or Main Stairs.";
-        return;
-    }
-
-    selectDestination(place.name, place.floor);
-
-    result.textContent =
-        "✅ Found: " + place.name +
-        " | " + floorNames[place.floor];
+function clearAll() {
+    destination = startRoom = null;
+    $("searchInput").value = "";
+    $("status").textContent = "";
+    $("routeHead").hidden = true;
+    $("steps").replaceChildren();
+    $("stepsTitle").hidden = true;
+    $("routeLayer").replaceChildren();
+    markRooms();
+    $("searchInput").focus();
 }
 
-
-// ==========================================
-// FACILITY CATEGORY SEARCH
-// ==========================================
-
-function searchCategory(category) {
-    const matches = places.filter(function(place) {
-        return place.category.toLowerCase() ===
-               category.toLowerCase();
-    });
-
-    const result = document.getElementById("result");
-
-    if (!matches.length) {
-        if (result) {
-            result.textContent =
-                "No destination is currently listed under " +
-                category + ".";
-        }
-        return;
-    }
-
-    const place = matches[0];
-
-    const input = document.getElementById("searchInput");
-
-    if (input) {
-        input.value = place.name;
-    }
-
-    selectDestination(place.name, place.floor);
-
-    if (result) {
-        result.textContent =
-            "✅ " + category + ": " + place.name +
-            " | " + floorNames[place.floor];
-    }
-}
-
-
-// ==========================================
-// VOICE SEARCH
-// ==========================================
-
+// ---------- voice search ----------
 function voiceSearch() {
-    const SpeechRecognition =
-        window.SpeechRecognition ||
-        window.webkitSpeechRecognition;
-
-    const result = document.getElementById("result");
-
-    if (!SpeechRecognition) {
-        if (result) {
-            result.textContent =
-                "Voice search is not supported in this browser. Please type.";
-        }
-        return;
-    }
-
-    const recognition = new SpeechRecognition();
-
-    recognition.lang = "en-IN";
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onresult = function(event) {
-        const input = document.getElementById("searchInput");
-
-        if (input) {
-            input.value = event.results[0][0].transcript;
-            searchPlace();
-        }
-    };
-
-    recognition.onerror = function() {
-        if (result) {
-            result.textContent =
-                "Voice search failed. Please try again or type your search.";
-        }
-    };
-
-    recognition.start();
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { $("status").textContent = "Voice search is not supported in this browser. Please type."; return; }
+    const rec = new SR();
+    rec.lang = "en-IN";
+    rec.onresult = (e) => { $("searchInput").value = e.results[0][0].transcript; runSearch($("searchInput").value); };
+    rec.onerror = () => { $("status").textContent = "Voice search failed. Please type instead."; };
+    rec.start();
 }
 
-
-// ==========================================
-// SELECT DESTINATION
-// ==========================================
-
-function selectDestination(destination, floor) {
-    floor = Number(floor);
-
-    if (!Number.isInteger(floor) ||
-        floor < 0 ||
-        floor >= floorNames.length) {
+// ---------- start ----------
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        FLOOR = await (await fetch("/api/floor")).json();
+    } catch (e) {
+        $("status").textContent = "Could not load the floor data. Refresh the page.";
         return;
     }
+    FLOOR.rooms.forEach((r) => (ROOMS[r.id] = r));
+    drawMap();
 
-    const place = places.find(function(item) {
-        return item.name.toLowerCase() ===
-               destination.toLowerCase() &&
-               item.floor === floor;
+    const input = $("searchInput");
+    input.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => runSearch(input.value), 150); });
+    input.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); moveActive(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); moveActive(-1); }
+        else if (e.key === "Enter") { e.preventDefault(); pick(active >= 0 ? active : 0); }
+        else if (e.key === "Escape") hideSuggestions();
     });
-
-    if (!place) {
-        const result = document.getElementById("result");
-
-        if (result) {
-            result.textContent =
-                "This destination is not yet listed in the campus directory.";
-        }
-        return;
-    }
-
-    currentDestination = place.name;
-    currentDestinationFloor = floor;
-
-    selectFloor(floor);
-
-    // Highlight matching map button, if one exists.
-    document.querySelectorAll(".room").forEach(function(button) {
-        const buttonName = button.textContent
-            .replace(/^[^\w]+/, "")
-            .trim()
-            .toLowerCase();
-
-        if (buttonName === place.name.toLowerCase()) {
-            button.classList.add("selected");
-            button.setAttribute("aria-current", "location");
-        }
+    input.addEventListener("blur", hideSuggestions);
+    $("voiceBtn").addEventListener("click", voiceSearch);
+    $("chips").addEventListener("click", (e) => {
+        const q = e.target.dataset && e.target.dataset.q;
+        if (q) { input.value = q; runSearch(q); input.focus(); }
     });
+    $("startFilter").addEventListener("input", (e) => renderStartOptions(e.target.value));
+    $("changeStart").addEventListener("click", () => destination && openStartDialog());
+    $("clearRoute").addEventListener("click", clearAll);
 
-    const input = document.getElementById("searchInput");
-
-    if (input) {
-        input.value = place.name;
+    // Room/door QR codes can open e.g.  /?to=F2-L-EEE1  or  /?from=F2-MS&to=F2-L-EEE1
+    const params = new URLSearchParams(location.search);
+    const to = ROOMS[params.get("to")], from = ROOMS[params.get("from")];
+    if (to) {
+        destination = to;
+        $("searchInput").value = to.name;
+        markRooms();
+        if (from) { startRoom = from; getRoute(); } else openStartDialog();
     }
-
-    const routeResult = document.getElementById("routeResult");
-
-    if (routeResult) {
-        routeResult.textContent =
-            "🎯 Destination: " + place.name +
-            " | Floor: " + floorNames[floor];
-    }
-
-    showDemoRoute(place.name, floor);
-
-    const mapCard = document.querySelector(".map-card");
-
-    if (mapCard) {
-        mapCard.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-    }
-}
-
-
-// ==========================================
-// DEMONSTRATION ROUTE
-// ==========================================
-
-function showDemoRoute(destination, floor) {
-    const startSelect = document.getElementById("startPoint");
-    const routePath = document.getElementById("routePath");
-
-    if (!startSelect || !routePath) {
-        return;
-    }
-
-    const start = startSelect.value;
-
-    routePath.replaceChildren();
-    routePath.classList.add("active");
-
-    const heading = document.createElement("strong");
-    heading.textContent = "📍 Navigation Preview";
-    routePath.appendChild(heading);
-
-    if (start === destination && floor === 0) {
-        const message = document.createElement("p");
-        message.textContent =
-            "You selected your current starting point: " + destination + ".";
-        routePath.appendChild(message);
-        return;
-    }
-
-    const details = document.createElement("p");
-    details.textContent =
-        "From: " + start +
-        " → To: " + destination +
-        " (" + floorNames[floor] + ")";
-    routePath.appendChild(details);
-
-    const steps = document.createElement("div");
-    steps.className = "route-steps";
-
-    const stepLabels = [
-        "📍 " + start,
-        floor === 0 ? "➡️ Follow the corridor" : "🛗 Lift / 🪜 Stairs",
-        "🎯 " + destination
-    ];
-
-    stepLabels.forEach(function(label, index) {
-        const step = document.createElement("span");
-        step.className = "route-step";
-        step.textContent = label;
-        steps.appendChild(step);
-
-        if (index < stepLabels.length - 1) {
-            const arrow = document.createElement("span");
-            arrow.className = "route-arrow";
-            arrow.textContent = "➜";
-            steps.appendChild(arrow);
-        }
-    });
-
-    routePath.appendChild(steps);
-
-    const note = document.createElement("small");
-    note.textContent =
-        "Demo route only. Exact corridors, distances and room positions have not been verified.";
-    routePath.appendChild(note);
-}
-
-
-// ==========================================
-// UPDATE ROUTE WHEN STARTING POINT CHANGES
-// ==========================================
-
-function updateRoute() {
-    if (currentDestination !== null) {
-        showDemoRoute(
-            currentDestination,
-            currentDestinationFloor
-        );
-    }
-}
-
-
-// ==========================================
-// CAMPUS ASSISTANT
-// ==========================================
-
-function askAssistant() {
-    const input = document.getElementById("chatInput");
-    const answer = document.getElementById("chatAnswer");
-
-    if (!input || !answer) return;
-
-    const question = input.value.trim().toLowerCase();
-
-    if (!question) {
-        answer.textContent = "Please enter a question.";
-        return;
-    }
-
-    const place = places.find(p =>
-        question.includes(p.name.toLowerCase()) ||
-        question.includes(p.category.toLowerCase())
-    );
-
-    if (place) {
-        answer.textContent =
-            "📍 " + place.name +
-            " is listed on the " + floorNames[place.floor] +
-            ". " + place.description +
-            " Please note: the route is currently a demonstration.";
-    } else {
-        answer.textContent =
-            "I can help you find college facilities. Try asking: Where is the library? Where is the classroom? Where is the lift? Where is the faculty cabin?";
-    }
-}
-// ==========================================
-// INITIAL SETUP
-// ==========================================
-
-document.addEventListener("DOMContentLoaded", function() {
-    const startSelect = document.getElementById("startPoint");
-
-    if (startSelect) {
-        startSelect.addEventListener("change", updateRoute);
-    }
-
-    selectFloor(0);
 });

@@ -1,0 +1,382 @@
+{
+ "floor": 2,
+ "units": "relative (NOT meters) - placeholder until real measurements are available",
+ "bend_s": 6,
+ "wing_end_s": 12,
+ "rooms": [
+  {
+   "id": "F2-MS",
+   "name": "Main Stairs",
+   "category": "stairs",
+   "wing": "centre",
+   "short": "Main Stairs"
+  },
+  {
+   "id": "F2-BAL",
+   "name": "Balcony",
+   "category": "balcony",
+   "wing": "centre",
+   "short": "Balcony"
+  },
+  {
+   "id": "F2-L-LIFT1",
+   "name": "Lift 1",
+   "category": "lift",
+   "wing": "left",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 1"
+  },
+  {
+   "id": "F2-L-ST11",
+   "name": "Staff Room 11",
+   "category": "staff",
+   "wing": "left",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Staff 11"
+  },
+  {
+   "id": "F2-L-CR34",
+   "name": "CR 34",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 2.5,
+   "short": "CR 34"
+  },
+  {
+   "id": "F2-L-GWR",
+   "name": "Girls Wash Room",
+   "category": "washroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Girls WR"
+  },
+  {
+   "id": "F2-L-CR35",
+   "name": "CR 35",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 4.5,
+   "short": "CR 35"
+  },
+  {
+   "id": "F2-L-CR36",
+   "name": "CR 36",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 5.5,
+   "short": "CR 36"
+  },
+  {
+   "id": "F2-L-CL06",
+   "name": "Computer Lab 06",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 6.5,
+   "short": "Comp Lab 06"
+  },
+  {
+   "id": "F2-L-SENS",
+   "name": "Sensor Lab",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 7.5,
+   "short": "Sensor Lab"
+  },
+  {
+   "id": "F2-L-LST2",
+   "name": "L Stairs 02",
+   "category": "stairs",
+   "wing": "left",
+   "side": "outer",
+   "s": 8.5,
+   "short": "L-Stairs 02"
+  },
+  {
+   "id": "F2-L-CR37",
+   "name": "CR 37",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 9.5,
+   "short": "CR 37"
+  },
+  {
+   "id": "F2-L-CR38",
+   "name": "CR 38",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 38"
+  },
+  {
+   "id": "F2-L-EEE1",
+   "name": "EEE Lab 1",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 1.5,
+   "short": "EEE Lab 1"
+  },
+  {
+   "id": "F2-L-LST1",
+   "name": "L Stairs 01",
+   "category": "stairs",
+   "wing": "left",
+   "side": "inner",
+   "s": 3.5,
+   "short": "L-Stairs 01"
+  },
+  {
+   "id": "F2-L-EEE2",
+   "name": "EEE Lab 2",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 6.4,
+   "short": "EEE Lab 2"
+  },
+  {
+   "id": "F2-L-CR41",
+   "name": "CR 41",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 7.27,
+   "short": "CR 41"
+  },
+  {
+   "id": "F2-L-CR40",
+   "name": "CR 40",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 8.14,
+   "short": "CR 40"
+  },
+  {
+   "id": "F2-L-ST12",
+   "name": "Staff Room 12",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Staff 12"
+  },
+  {
+   "id": "F2-L-LIFT3",
+   "name": "Lift 3",
+   "category": "lift",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Lift 3"
+  },
+  {
+   "id": "F2-L-HOD",
+   "name": "HOD Room EEE",
+   "category": "cabin",
+   "wing": "left",
+   "side": "inner",
+   "s": 10.75,
+   "short": "HOD EEE"
+  },
+  {
+   "id": "F2-L-CR39",
+   "name": "CR 39",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 11.62,
+   "short": "CR 39"
+  },
+  {
+   "id": "F2-R-LIFT2",
+   "name": "Lift 2",
+   "category": "lift",
+   "wing": "right",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 2"
+  },
+  {
+   "id": "F2-R-ST10",
+   "name": "Staff Room 10",
+   "category": "staff",
+   "wing": "right",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Staff 10"
+  },
+  {
+   "id": "F2-R-CR33",
+   "name": "CR 33",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 2.5,
+   "short": "CR 33"
+  },
+  {
+   "id": "F2-R-BWR",
+   "name": "Boys Wash Room",
+   "category": "washroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Boys WR"
+  },
+  {
+   "id": "F2-R-CR32",
+   "name": "CR 32",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 4.5,
+   "short": "CR 32"
+  },
+  {
+   "id": "F2-R-CR31",
+   "name": "CR 31",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 5.5,
+   "short": "CR 31"
+  },
+  {
+   "id": "F2-R-CR30",
+   "name": "CR 30",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 6.5,
+   "short": "CR 30"
+  },
+  {
+   "id": "F2-R-CR29",
+   "name": "CR 29",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 7.5,
+   "short": "CR 29"
+  },
+  {
+   "id": "F2-R-CR28",
+   "name": "CR 28",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 8.5,
+   "short": "CR 28"
+  },
+  {
+   "id": "F2-R-RST2",
+   "name": "R Stairs 02",
+   "category": "stairs",
+   "wing": "right",
+   "side": "outer",
+   "s": 9.5,
+   "short": "R-Stairs 02"
+  },
+  {
+   "id": "F2-R-CR27",
+   "name": "CR 27",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 27"
+  },
+  {
+   "id": "F2-R-CR26",
+   "name": "CR 26",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 11.5,
+   "short": "CR 26"
+  },
+  {
+   "id": "F2-R-ECE1",
+   "name": "ECE Lab 1",
+   "category": "lab",
+   "wing": "right",
+   "side": "inner",
+   "s": 1.5,
+   "short": "ECE Lab 1"
+  },
+  {
+   "id": "F2-R-RST1",
+   "name": "R Stairs 01",
+   "category": "stairs",
+   "wing": "right",
+   "side": "inner",
+   "s": 3.5,
+   "short": "R-Stairs 01"
+  },
+  {
+   "id": "F2-R-ASST",
+   "name": "Asst Professor & Chair (CA) Cabin",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 6.4,
+   "short": "Asst Prof CA"
+  },
+  {
+   "id": "F2-R-ECE2",
+   "name": "ECE Lab 2",
+   "category": "lab",
+   "wing": "right",
+   "side": "inner",
+   "s": 7.27,
+   "short": "ECE Lab 2"
+  },
+  {
+   "id": "F2-R-DEAN",
+   "name": "Professor & Dean (IEM) Cabin",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 8.14,
+   "short": "Prof Dean"
+  },
+  {
+   "id": "F2-R-LIFT4",
+   "name": "Lift 4",
+   "category": "lift",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Lift 4"
+  },
+  {
+   "id": "F2-R-ST09",
+   "name": "Staff Room 09",
+   "category": "staff",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Staff 09"
+  },
+  {
+   "id": "F2-R-CR25",
+   "name": "CR 25",
+   "category": "classroom",
+   "wing": "right",
+   "side": "inner",
+   "s": 10.75,
+   "short": "CR 25"
+  }
+ ]
+}
