@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Academic Block 1 Navigation | Kishkinda University</title>
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -42,6 +43,10 @@
             <button type="button" data-q="stairs">Stairs</button>
             <button type="button" data-q="hall">Halls</button>
         </div>
+        <div id="startBanner" class="start-banner" hidden>
+            <span>📍 Your starting point: <strong id="startBannerName"></strong>. Now search where you want to go.</span>
+            <button type="button" id="startBannerChange">Change</button>
+        </div>
         <p id="status" aria-live="polite"></p>
     </section>
 
@@ -58,11 +63,27 @@
             </div>
         </div>
 
-        <div class="map-wrap">
+        <div id="guide" class="guide" hidden>
+            <div id="journey" class="journey" hidden aria-label="Your journey by floor"></div>
+            <div id="guideCard" class="guide-card" aria-live="polite">
+                <div class="guide-top">
+                    <span id="guideLabel"></span>
+                    <span id="guideFloor" class="floor-badge"></span>
+                </div>
+                <p id="guideText" class="guide-text"></p>
+                <div id="guideHints" class="guide-hints"></div>
+            </div>
+            <div class="guide-nav">
+                <button type="button" id="guidePrev">◀ Back</button>
+                <button type="button" id="guideNext" class="primary">Next step ▶</button>
+            </div>
+        </div>
+
+        <div class="map-wrap" id="mapWrap">
             <svg id="map" viewBox="0 0 1000 630" role="img"
                  aria-label="Schematic floor map. Tap a room to choose it as your destination."></svg>
         </div>
-        <p class="map-note">Schematic map, not to scale. Tap any room to set it as your destination.</p>
+        <p class="map-note">Schematic map, not to scale. The map switches floors by itself as you move through the steps. Tap any room to set it as your destination.</p>
 
         <h3 id="stepsTitle" hidden>Directions</h3>
         <ol id="steps" class="flow"></ol>

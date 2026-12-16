@@ -123,3 +123,41 @@ footer p { margin: 0; }
 .dlg-floors { display: flex; gap: 8px; margin: 0 0 10px; }
 .dlg-floors button { padding: 7px 14px; border: 1px solid #c9d8ec; border-radius: 9px; background: #fff; color: #17416d; font-size: 14px; }
 .dlg-floors button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+/* ---- step-by-step guide: the map follows the steps ---- */
+.guide { margin-bottom: 14px; }
+.journey { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+.jn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 12px; border: 2px solid #c9d8ec; border-radius: 12px; background: #fff; color: #17416d; text-align: left; font-size: 13px; }
+.jn strong { font-size: 14px; }
+.jn span { color: var(--muted); }
+.jn.on { border-color: var(--navy); background: var(--navy); color: #fff; }
+.jn.on span { color: #c6d9f4; }
+.jn-arrow { align-self: center; color: #8a6500; font-size: 22px; font-weight: 700; }
+.guide-card { padding: 14px 16px; background: #e6f0ff; border: 2px solid var(--start); border-radius: 14px; color: #17416d; }
+.guide-card.arrive, .guide-card.change { background: #fff7e0; border-color: #e0bd45; color: #684e00; }
+.guide-card.end { background: #e7f8ee; border-color: #3aa76d; color: #14532d; }
+.guide-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; opacity: .85; }
+.floor-badge { padding: 3px 10px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 13px; }
+.guide-text { margin: 6px 0 0; font-size: 19px; font-weight: 700; line-height: 1.35; }
+.guide-hints p { margin: 6px 0 0; font-size: 14px; font-weight: 400; opacity: .9; }
+.guide-nav { display: flex; gap: 10px; margin-top: 10px; }
+.guide-nav button { flex: 1; padding: 12px 14px; border: 2px solid #9db8e0; border-radius: 12px; background: #fff; color: #17416d; font-size: 16px; font-weight: 600; }
+.guide-nav button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.guide-nav button:disabled { opacity: .45; cursor: not-allowed; }
+.flow li.now { outline: 3px solid var(--blue); outline-offset: 2px; }
+.map-wrap.flash { animation: floorflash .9s ease-out; }
+@keyframes floorflash { 0% { box-shadow: 0 0 0 4px rgba(245, 180, 0, .85); } 100% { box-shadow: 0 0 0 4px rgba(245, 180, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .map-wrap.flash { animation: none; } }
+
+/* ---- start dialog: one list for all floors ---- */
+.dlg-floors { flex-wrap: wrap; }
+.start-list button, .quick button { display: inline-flex; align-items: center; gap: 8px; text-align: left; }
+.fl { padding: 1px 7px; border-radius: 10px; background: #e8f1ff; color: #17416d; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.start-list button:hover .fl, .quick button:hover .fl { background: rgba(255, 255, 255, .25); color: #fff; }
+
+/* ---- scanned-QR start banner ---- */
+.start-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; max-width: 640px; margin-top: 14px; padding: 10px 14px; background: #e6f0ff; border: 1px solid var(--start); border-radius: 12px; color: #17416d; font-size: 15px; }
+.start-banner button { margin-left: auto; padding: 6px 12px; border: 1px solid #9db8e0; border-radius: 9px; background: #fff; color: #17416d; font-size: 14px; }
+
+/* make the hidden attribute always win over display:flex rules */
+[hidden] { display: none !important; }

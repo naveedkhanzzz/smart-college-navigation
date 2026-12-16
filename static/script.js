@@ -1,14 +1,17 @@
 // Academic Block 1 Navigation - Kishkinda University
 // Search -> "where are you now?" -> shortest route across floors (Dijkstra on the server)
+// The map follows the step-by-step guide, so nobody has to click floor tabs.
 
 const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
 const FLOOR_TABS = { 0: "Ground", 1: "1st floor", 2: "2nd floor", 3: "3rd floor", 4: "4th floor" };
+const norm = (t) => t.toLowerCase().replace(/\s+/g, "");
 
 let FLOORS = {};       // floor number -> floor data
 let ROOMS = {};        // room id -> room (with floor)
 let viewFloor = 2;
 let destination = null, startRoom = null, ROUTE = null;
+let startLocked = false;   // true when the start came from a scanned QR code (?from=...)
 
 // ---------- schematic geometry (same W shape on every floor, not to scale) ----------
 const GEO = {
@@ -157,7 +160,7 @@ function drawRoute() {
     });
 }
 
-// ---------- floor tabs ----------
+// ---------- floor tabs (optional: the guide switches floors by itself) ----------
 function buildTabs() {
     const bar = $("floorbar");
     bar.replaceChildren();
@@ -181,9 +184,17 @@ function syncTabs() {
 }
 function switchFloor(n) {
     if (!FLOORS[n]) return;
+    const changed = viewFloor !== n;
     viewFloor = n;
     syncTabs();
     drawMap();
+    if (changed) flashMap();
+}
+function flashMap() {                       // short highlight so the person notices the floor changed
+    const w = $("mapWrap");
+    w.classList.remove("flash");
+    void w.offsetWidth;
+    w.classList.add("flash");
 }
 
 // ---------- search with suggestions ----------
@@ -241,29 +252,49 @@ function moveActive(step) {
     items[active].classList.add("hl");
 }
 
+// ---------- scanned-QR starting point banner ----------
+function updateStartBanner() {
+    const on = startLocked && !!startRoom;
+    $("startBanner").hidden = !on;
+    if (on) $("startBannerName").textContent = startRoom.name + " (" + startRoom.floor_label + ")";
+}
+
 // ---------- destination -> start -> route ----------
 function resetRoute() {
     ROUTE = null;
+    GUIDE = [];
+    STEP_TO_GUIDE = [];
     $("routeHead").hidden = true;
+    $("guide").hidden = true;
     $("steps").replaceChildren();
     $("stepsTitle").hidden = true;
 }
 
 function chooseDestination(room) {
     destination = room;
-    startRoom = null;
     $("searchInput").value = room.name;
     $("status").textContent = "";
     resetRoute();
+    if (startLocked && startRoom) {            // start already known from the QR code: no popup needed
+        if (viewFloor !== startRoom.floor) switchFloor(startRoom.floor); else drawMap();
+        getRoute();
+        return;
+    }
+    startRoom = null;
+    updateStartBanner();
     if (viewFloor !== room.floor) switchFloor(room.floor); else drawMap();
     openStartDialog();
 }
 
-let dlgFloor = 2;
+// The start dialog lists landmarks from ALL floors, each tagged with its floor, so a new
+// visitor does not have to know which floor they are on. Floor chips only narrow the list.
+let dlgFloor = 0;       // 0 = all floors
 function openStartDialog() {
-    $("dlgSub").textContent = "Pick the landmark closest to you. We will show the shortest route to " + destination.name + ".";
+    $("dlgSub").textContent = destination
+        ? "Not sure which floor you are on? No problem. Type a room number you can see near you (like CR 34) or pick a landmark. We will show the shortest route to " + destination.name + "."
+        : "Type a room number you can see near you (like CR 34) or pick a landmark. Then search where you want to go.";
     $("startFilter").value = "";
-    dlgFloor = viewFloor;
+    dlgFloor = 0;
     buildDlgTabs();
     renderStartOptions();
     const dlg = $("startDialog");
@@ -273,55 +304,69 @@ function openStartDialog() {
 function buildDlgTabs() {
     const bar = $("dlgFloors");
     bar.replaceChildren();
-    Object.keys(FLOORS).forEach((n) => {
+    const chips = [[0, "All floors"]].concat(Object.keys(FLOORS).map((n) => [Number(n), FLOOR_TABS[n]]));
+    chips.forEach(([n, label]) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.textContent = FLOOR_TABS[n];
-        b.classList.toggle("on", Number(n) === dlgFloor);
-        b.addEventListener("click", () => { dlgFloor = Number(n); buildDlgTabs(); renderStartOptions(); });
+        b.textContent = label;
+        b.classList.toggle("on", n === dlgFloor);
+        b.addEventListener("click", () => { dlgFloor = n; buildDlgTabs(); renderStartOptions(); });
         bar.appendChild(b);
     });
 }
 
+function landmarkButton(r) {
+    const b = document.createElement("button");
+    b.type = "button";
+    const name = document.createElement("span");
+    name.textContent = r.name;
+    const tag = document.createElement("small");
+    tag.className = "fl";
+    tag.textContent = r.floor_label;
+    b.append(name, tag);
+    b.addEventListener("click", () => setStart(r));
+    return b;
+}
+
 function renderStartOptions() {
-    const f = $("startFilter").value.trim().toLowerCase().replace(/\s+/g, "");
-    const options = FLOORS[dlgFloor].rooms.map((r) => ROOMS[r.id]).filter((r) => r.id !== destination.id && r.searchable !== false &&
-        (!f || (r.name + r.category).toLowerCase().replace(/\s+/g, "").includes(f)));
+    const f = norm($("startFilter").value.trim());
+    const options = Object.values(ROOMS).filter((r) =>
+        (!dlgFloor || r.floor === dlgFloor) && !(destination && r.id === destination.id) && r.searchable !== false &&
+        (!f || norm([r.name, r.category, r.floor_label].join("|")).includes(f)));
 
     const quick = $("quick");
     quick.replaceChildren();
     if (!f) {
-        options.filter((r) => isMS(r) || r.category === "lift").forEach((r) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.textContent = r.name;
-            b.addEventListener("click", () => setStart(r));
-            quick.appendChild(b);
-        });
+        options.filter((r) => isMS(r) || (dlgFloor && r.category === "lift")).sort((a, b) => a.floor - b.floor)
+            .forEach((r) => quick.appendChild(landmarkButton(r)));
     }
 
     const list = $("startList");
     list.replaceChildren();
-    [["centre", "Centre"], ["left", "Left wing"], ["right", "Right wing"]].forEach(([wing, title]) => {
-        const group = options.filter((r) => r.wing === wing).sort((a, b) => (a.s || 0) - (b.s || 0));
-        if (!group.length) return;
-        const h = document.createElement("h4");
-        h.textContent = title;
-        list.appendChild(h);
-        group.forEach((r) => {
-            const b = document.createElement("button");
-            b.type = "button";
-            b.textContent = r.name;
-            b.addEventListener("click", () => setStart(r));
-            list.appendChild(b);
+    Object.keys(FLOORS).map(Number).sort((a, b) => a - b).forEach((fl) => {
+        [["centre", "Centre"], ["left", "Left wing"], ["right", "Right wing"]].forEach(([wing, title]) => {
+            const group = options.filter((r) => r.floor === fl && r.wing === wing).sort((a, b) => (a.s || 0) - (b.s || 0));
+            if (!group.length) return;
+            const h = document.createElement("h4");
+            h.textContent = FLOORS[fl].floor_label + " · " + title;
+            list.appendChild(h);
+            group.forEach((r) => list.appendChild(landmarkButton(r)));
         });
     });
-    if (!options.length) list.textContent = "No landmark matches. Try another word, or switch the floor.";
+    if (!options.length) list.textContent = "No landmark matches. Try another word, or choose All floors.";
 }
 
 function setStart(room) {
     startRoom = room;
     $("startDialog").close();
+    if (!destination) {                        // picked from the banner before choosing a destination
+        startLocked = true;
+        updateStartBanner();
+        switchFloor(room.floor);
+        return;
+    }
+    startLocked = false;                       // a hand-picked start is asked again for the next search
+    updateStartBanner();
     getRoute();
 }
 
@@ -337,7 +382,81 @@ async function getRoute() {
     }
 }
 
+// ---------- step-by-step guide: the map follows the steps ----------
 const LABELS = { start: "Start", arrive: "New floor", change: "Change floor", end: "Arrived" };
+let GUIDE = [], STEP_TO_GUIDE = [], gi = 0;
+
+// One guide card per real action. "You will pass..." notes ride along as small hints, and the
+// "you arrive on the 3rd floor" line is joined to the "climb the stairs" card.
+function buildGuide(steps) {
+    GUIDE = [];
+    STEP_TO_GUIDE = [];
+    steps.forEach((s) => {
+        const last = GUIDE[GUIDE.length - 1];
+        if (s.kind === "note" && last) last.hints.push(s.text);
+        else if (s.kind === "arrive" && last && last.kind === "change") last.hints.push(s.text);
+        else GUIDE.push({ kind: s.kind, text: s.text, floor: s.kind === "change" ? s.to_floor : s.floor, hints: [] });
+        STEP_TO_GUIDE.push(GUIDE.length - 1);
+    });
+}
+
+function renderJourney() {
+    const box = $("journey");
+    box.replaceChildren();
+    const legs = ROUTE && ROUTE.legs ? ROUTE.legs : [];
+    box.hidden = legs.length < 2;
+    if (legs.length < 2) return;
+    legs.forEach((leg, i) => {
+        if (i > 0) {
+            const a = document.createElement("span");
+            a.className = "jn-arrow";
+            a.textContent = leg.floor > legs[i - 1].floor ? "↑" : "↓";
+            box.appendChild(a);
+        }
+        const first = ROOMS[leg.path[0]], last = ROOMS[leg.path[leg.path.length - 1]];
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "jn";
+        b.dataset.floor = leg.floor;
+        const t = document.createElement("strong");
+        t.textContent = FLOORS[leg.floor].floor_label;
+        const s = document.createElement("span");
+        s.textContent = (first.short || first.name) + " → " + (last.short || last.name);
+        b.append(t, s);
+        b.addEventListener("click", () => {
+            const k = GUIDE.findIndex((g) => g.floor === leg.floor);
+            if (k >= 0) gotoStep(k);
+        });
+        box.appendChild(b);
+    });
+}
+
+function renderGuide() {
+    const g = GUIDE[gi];
+    $("guideLabel").textContent = "Step " + (gi + 1) + " of " + GUIDE.length;
+    $("guideFloor").textContent = FLOORS[g.floor].floor_label;
+    $("guideText").textContent = g.text;
+    const hints = $("guideHints");
+    hints.replaceChildren();
+    g.hints.forEach((h) => {
+        const p = document.createElement("p");
+        p.textContent = h;
+        hints.appendChild(p);
+    });
+    $("guideCard").className = "guide-card " + g.kind;
+    $("guidePrev").disabled = gi === 0;
+    $("guideNext").disabled = gi === GUIDE.length - 1;
+    document.querySelectorAll("#journey .jn").forEach((b) => b.classList.toggle("on", Number(b.dataset.floor) === g.floor));
+    document.querySelectorAll("#steps li").forEach((li, i) => li.classList.toggle("now", STEP_TO_GUIDE[i] === gi));
+}
+
+function gotoStep(i) {
+    if (!GUIDE.length) return;
+    gi = Math.max(0, Math.min(GUIDE.length - 1, i));
+    const g = GUIDE[gi];
+    if (FLOORS[g.floor] && viewFloor !== g.floor) switchFloor(g.floor);   // the map follows the step
+    renderGuide();
+}
 
 function showRoute(data) {
     ROUTE = data;
@@ -350,33 +469,42 @@ function showRoute(data) {
     } else via.hidden = true;
     $("routeHead").hidden = false;
 
+    buildGuide(data.steps);
+
     const ol = $("steps");
     ol.replaceChildren();
-    data.steps.forEach((s) => {
+    data.steps.forEach((s, idx) => {
         const li = document.createElement("li");
         li.className = s.kind;
         if (LABELS[s.kind]) li.dataset.label = LABELS[s.kind] + " · " + FLOORS[s.kind === "change" ? s.to_floor : s.floor].floor_label;
         li.textContent = s.text;
-        const target = s.kind === "change" ? s.to_floor : s.floor;
-        if (FLOORS[target]) {
-            li.tabIndex = 0;
-            li.title = "Show the " + FLOORS[target].floor_label + " map";
-            const go = () => switchFloor(target);
-            li.addEventListener("click", go);
-            li.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-        }
+        li.tabIndex = 0;
+        li.title = "Show this step on the map";
+        const go = () => { gotoStep(STEP_TO_GUIDE[idx]); $("guide").scrollIntoView({ behavior: "smooth", block: "start" }); };
+        li.addEventListener("click", go);
+        li.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
         ol.appendChild(li);
     });
     $("stepsTitle").hidden = false;
-    switchFloor(data.legs.length ? data.legs[0].floor : viewFloor);
-    $("map").scrollIntoView({ behavior: "smooth", block: "center" });
+
+    $("guide").hidden = false;
+    renderJourney();
+    gi = 0;
+    const firstFloor = GUIDE[0].floor;
+    viewFloor = firstFloor;
+    syncTabs();
+    drawMap();
+    renderGuide();
+    $("guide").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function clearAll() {
-    destination = startRoom = null;
+    destination = null;
+    if (!startLocked) startRoom = null;        // a QR start stays until the person changes it
     $("searchInput").value = "";
     $("status").textContent = "";
     resetRoute();
+    updateStartBanner();
     drawMap();
     $("searchInput").focus();
 }
@@ -423,15 +551,26 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
     $("startFilter").addEventListener("input", renderStartOptions);
     $("changeStart").addEventListener("click", () => destination && openStartDialog());
+    $("startBannerChange").addEventListener("click", openStartDialog);
     $("clearRoute").addEventListener("click", clearAll);
+    $("guidePrev").addEventListener("click", () => gotoStep(gi - 1));
+    $("guideNext").addEventListener("click", () => gotoStep(gi + 1));
 
-    // QR links:  /?to=F3-L-CL08   or   /?from=F2-MS&to=F3-L-CL08
+    // QR links:  /?from=F2-MS                     (a QR at the stairs: start is known, ask only for the destination)
+    //            /?to=F3-L-CL08                   (a room QR: destination is known, ask where you are)
+    //            /?from=F2-MS&to=F3-L-CL08        (both known: show the route at once)
     const params = new URLSearchParams(location.search);
     const to = ROOMS[params.get("to")], from = ROOMS[params.get("from")];
+    if (from) {
+        startRoom = from;
+        startLocked = true;
+        updateStartBanner();
+        switchFloor(from.floor);
+    }
     if (to) {
         destination = to;
         input.value = to.name;
-        switchFloor(to.floor);
-        if (from) { startRoom = from; getRoute(); } else openStartDialog();
+        if (!from) { switchFloor(to.floor); openStartDialog(); }
+        else getRoute();
     }
 });

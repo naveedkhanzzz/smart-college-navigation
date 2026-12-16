@@ -207,11 +207,14 @@ def directions(floors, rooms, graph, start, goal):
         if not last:
             conn = rooms[leg["path"][-1]]
             to_floor = legs[i + 1]["floor"]
-            verb = "Climb" if conn["category"] == "stairs" else "Take"
             way = "up" if to_floor > leg["floor"] else "down"
+            lbl = floors[to_floor]["floor_label"]
+            if conn["category"] == "stairs":
+                text = f"Climb {conn['name']} up to the {lbl}." if way == "up" else f"Walk down {conn['name']} to the {lbl}."
+            else:
+                text = f"Take {conn['name']} {way} to the {lbl}."
             via.append({"name": conn["name"], "mode": conn["category"]})
-            steps.append({"text": f"{verb} {conn['name']} {way} to the {floors[to_floor]['floor_label']}.",
-                          "floor": leg["floor"], "to_floor": to_floor, "kind": "change"})
+            steps.append({"text": text, "floor": leg["floor"], "to_floor": to_floor, "kind": "change"})
     return {"distance": round(dist, 2), "legs": legs, "steps": steps, "via": via}
 
 
@@ -228,7 +231,8 @@ def search(rooms, query):
     for r in rooms.values():
         if not r.get("searchable", True):
             continue
-        if q in _norm(r["name"] + r["category"] + r["floor_label"]):
+        # "|" keeps the three fields apart, so "lift" + "3rd floor" can never fake a match for "lift 3"
+        if q in _norm("|".join([r["name"], r["category"], r["floor_label"]])):
             starts = 0 if _norm(r["name"]).startswith(q) else 1
             hits.append((starts, r["floor"], WING_ORDER[r["wing"]], r.get("s", 0), r))
     hits.sort(key=lambda h: h[:4])
