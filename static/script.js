@@ -1,27 +1,28 @@
-// Smart College Navigation - Kishkinda University
-// Search -> "where are you now?" -> shortest route (Dijkstra on the server) -> map line + text steps
+// Academic Block 1 Navigation - Kishkinda University
+// Search -> "where are you now?" -> shortest route across floors (Dijkstra on the server)
 
 const $ = (id) => document.getElementById(id);
 const NS = "http://www.w3.org/2000/svg";
+const FLOOR_TABS = { 0: "Ground", 1: "1st floor", 2: "2nd floor", 3: "3rd floor", 4: "4th floor" };
 
-let FLOOR = null;          // data from /api/floor
-let ROOMS = {};            // id -> room
-let destination = null;
-let startRoom = null;
+let FLOORS = {};       // floor number -> floor data
+let ROOMS = {};        // room id -> room (with floor)
+let viewFloor = 2;
+let destination = null, startRoom = null, ROUTE = null;
 
-// ---------- schematic geometry (not to scale) ----------
+// ---------- schematic geometry (same W shape on every floor, not to scale) ----------
 const GEO = {
     left:  { pts: [[420, 520], [250, 170], [50, 470]],  ref: [250, 440] },
     right: { pts: [[580, 520], [750, 170], [950, 470]], ref: [750, 440] },
 };
 const MS_BOX = { x: 450, y: 508, w: 100, h: 48 };
-const BAL_BOX = { x: 410, y: 566, w: 180, h: 46 };
+const HUB_BOX = { x: 410, y: 566, w: 180, h: 46 };
 const SLOT = 48, DEPTH = 52, HALF_CORR = 17;
+const BEND = 6, END = 12;
 
 function seg(wing, s) {
     const [p0, p1, p2] = GEO[wing].pts;
-    const bend = FLOOR.bend_s, end = FLOOR.wing_end_s;
-    return s <= bend ? [p0, p1, s / bend] : [p1, p2, (s - bend) / (end - bend)];
+    return s <= BEND ? [p0, p1, s / BEND] : [p1, p2, (s - BEND) / (END - BEND)];
 }
 function wingPoint(wing, s) {
     const [a, b, t] = seg(wing, s);
@@ -39,16 +40,19 @@ function innerNormal(wing, s) {
     if ((r[0] - p[0]) * n[0] + (r[1] - p[1]) * n[1] < 0) n = [-n[0], -n[1]];
     return n;
 }
+function isMS(room) { return room.id.endsWith("-MS"); }
 function roomCenter(room) {
-    if (room.id === "F2-MS") return [MS_BOX.x + MS_BOX.w / 2, MS_BOX.y + MS_BOX.h / 2];
-    if (room.id === "F2-BAL") return [BAL_BOX.x + BAL_BOX.w / 2, BAL_BOX.y + BAL_BOX.h / 2];
+    if (room.wing === "centre") {
+        const b = isMS(room) ? MS_BOX : HUB_BOX;
+        return [b.x + b.w / 2, b.y + b.h / 2];
+    }
     const p = wingPoint(room.wing, room.s), n = innerNormal(room.wing, room.s);
     const k = (room.side === "inner" ? 1 : -1) * (HALF_CORR + DEPTH / 2 + 1);
     return [p[0] + n[0] * k, p[1] + n[1] * k];
 }
 function nodePoint(id) {
     if (ROOMS[id]) return roomCenter(ROOMS[id]);
-    const [wing, s] = id.split("@");
+    const [wing, s] = id.split(":")[1].split("@");      // 'F2:left@6.4'
     return wingPoint(wing, parseFloat(s));
 }
 
@@ -72,66 +76,114 @@ function addLabel(g, text) {
     });
 }
 
-// ---------- draw the floor ----------
+// ---------- draw one floor ----------
 function drawMap() {
     const svg = $("map");
     svg.replaceChildren();
+    const floor = FLOORS[viewFloor];
     const base = el("g", {}, svg);
-
     ["left", "right"].forEach((wing) => {
         el("polyline", { points: GEO[wing].pts.map((p) => p.join(",")).join(" "), class: "corridor" }, base);
     });
-    el("rect", { x: BAL_BOX.x, y: BAL_BOX.y, width: BAL_BOX.w, height: BAL_BOX.h, rx: 6, class: "balcony" }, base);
-    const bt = el("text", { x: BAL_BOX.x + BAL_BOX.w / 2, y: BAL_BOX.y + BAL_BOX.h / 2 + 4, "text-anchor": "middle", class: "centre-label" }, base);
-    bt.textContent = "Balcony";
 
-    FLOOR.rooms.forEach((room) => {
-        const [cx, cy] = roomCenter(room);
-        const g = el("g", { class: "rm cat-" + room.category, "data-id": room.id, tabindex: 0, role: "button", "aria-label": room.name }, base);
+    floor.rooms.forEach((room) => {
+        const room2 = ROOMS[room.id];
+        const [cx, cy] = roomCenter(room2);
+        const clickable = room2.searchable !== false;
+        const g = el("g", { class: "rm cat-" + room.category + (clickable ? "" : " nosearch"), "data-id": room.id }, base);
+        if (clickable) { g.setAttribute("tabindex", 0); g.setAttribute("role", "button"); g.setAttribute("aria-label", room.name); }
         if (room.wing === "centre") {
-            if (room.id === "F2-MS") {
-                el("rect", { x: MS_BOX.x, y: MS_BOX.y, width: MS_BOX.w, height: MS_BOX.h, rx: 6 }, g);
-                const t = el("text", { x: cx, y: cy + 4, "text-anchor": "middle", "font-size": 12 }, g);
-                t.textContent = "Main Stairs";
-            } else {
-                el("rect", { x: BAL_BOX.x, y: BAL_BOX.y, width: BAL_BOX.w, height: BAL_BOX.h, rx: 6, class: "hit" }, g);
-            }
+            const b = isMS(room) ? MS_BOX : HUB_BOX;
+            el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 6 }, g);
+            const t = el("text", { x: cx, y: cy + 4, "text-anchor": "middle", "font-size": 12 }, g);
+            t.textContent = room.short || room.name;
         } else {
             let a = (Math.atan2(...wingDir(room.wing, room.s).reverse()) * 180) / Math.PI;
             if (a > 90) a -= 180;
             if (a < -90) a += 180;
+            const span = room.span || 1, len = SLOT * span + 6 * (span - 1);
             g.setAttribute("transform", `translate(${cx} ${cy}) rotate(${a})`);
-            el("rect", { x: -SLOT / 2, y: -DEPTH / 2, width: SLOT, height: DEPTH, rx: 4 }, g);
+            el("rect", { x: -len / 2, y: -DEPTH / 2, width: len, height: DEPTH, rx: 4 }, g);
             addLabel(g, room.short || room.name);
         }
-        g.addEventListener("click", () => chooseDestination(room));
-        g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseDestination(room); } });
+        if (clickable) {
+            g.addEventListener("click", () => chooseDestination(room2));
+            g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseDestination(room2); } });
+        }
     });
     el("g", { id: "routeLayer" }, svg);
+    markRooms();
+    drawRoute();
 }
 
 function markRooms() {
+    const conn = new Set();
+    if (ROUTE) ROUTE.legs.forEach((l, i) => {
+        if (i > 0) conn.add(l.path[0]);
+        if (i < ROUTE.legs.length - 1) conn.add(l.path[l.path.length - 1]);
+    });
     document.querySelectorAll("#map .rm").forEach((g) => {
         g.classList.toggle("is-start", !!startRoom && g.dataset.id === startRoom.id);
         g.classList.toggle("is-dest", !!destination && g.dataset.id === destination.id);
+        g.classList.toggle("is-conn", conn.has(g.dataset.id));
     });
 }
 
-function drawRoute(path) {
+function drawRoute() {
     const layer = $("routeLayer");
+    if (!layer) return;
     layer.replaceChildren();
-    const pts = path.map(nodePoint);
-    // keep the start/end dots near each room's door so the room label stays readable
-    const toDoor = (i, j) => [pts[j][0] + (pts[i][0] - pts[j][0]) * 0.4, pts[j][1] + (pts[i][1] - pts[j][1]) * 0.4];
-    pts[0] = toDoor(0, 1);
-    pts[pts.length - 1] = toDoor(pts.length - 1, pts.length - 2);
-    const d = pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
-    el("polyline", { points: d, class: "route-under" }, layer);
-    el("polyline", { points: d, class: "route-line" }, layer);
-    const [sx, sy] = pts[0], [ex, ey] = pts[pts.length - 1];
-    el("circle", { cx: sx, cy: sy, r: 10, class: "pulse" }, layer);
-    el("circle", { cx: sx, cy: sy, r: 6, class: "dot-start" }, layer);
-    el("circle", { cx: ex, cy: ey, r: 7, class: "dot-end" }, layer);
+    if (!ROUTE) return;
+    ROUTE.legs.forEach((leg, i) => {
+        if (leg.floor !== viewFloor) return;
+        const pts = leg.path.map(nodePoint);
+        const door = (a, b) => [pts[b][0] + (pts[a][0] - pts[b][0]) * 0.4, pts[b][1] + (pts[a][1] - pts[b][1]) * 0.4];
+        if (pts.length > 1) {
+            pts[0] = door(0, 1);
+            pts[pts.length - 1] = door(pts.length - 1, pts.length - 2);
+        }
+        const d = pts.map((p) => p.map((v) => v.toFixed(1)).join(",")).join(" ");
+        el("polyline", { points: d, class: "route-under" }, layer);
+        el("polyline", { points: d, class: "route-line" }, layer);
+        const [sx, sy] = pts[0], [ex, ey] = pts[pts.length - 1];
+        if (i === 0) {
+            el("circle", { cx: sx, cy: sy, r: 10, class: "pulse" }, layer);
+            el("circle", { cx: sx, cy: sy, r: 6, class: "dot-start" }, layer);
+        } else {
+            el("circle", { cx: sx, cy: sy, r: 7, class: "dot-conn" }, layer);
+        }
+        if (i === ROUTE.legs.length - 1) el("circle", { cx: ex, cy: ey, r: 7, class: "dot-end" }, layer);
+        else el("circle", { cx: ex, cy: ey, r: 7, class: "dot-conn" }, layer);
+    });
+}
+
+// ---------- floor tabs ----------
+function buildTabs() {
+    const bar = $("floorbar");
+    bar.replaceChildren();
+    Object.keys(FLOOR_TABS).forEach((n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = FLOOR_TABS[n];
+        if (FLOORS[n]) b.addEventListener("click", () => switchFloor(Number(n)));
+        else { b.disabled = true; b.title = "Coming soon"; }
+        b.dataset.floor = n;
+        bar.appendChild(b);
+    });
+    syncTabs();
+}
+function syncTabs() {
+    document.querySelectorAll("#floorbar button").forEach((b) => {
+        const on = Number(b.dataset.floor) === viewFloor;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+}
+function switchFloor(n) {
+    if (!FLOORS[n]) return;
+    viewFloor = n;
+    syncTabs();
+    drawMap();
 }
 
 // ---------- search with suggestions ----------
@@ -142,8 +194,7 @@ function wingName(w) { return w === "left" ? "Left wing" : w === "right" ? "Righ
 async function runSearch(q) {
     if (!q.trim()) { hideSuggestions(); return; }
     try {
-        const r = await fetch("/api/search?q=" + encodeURIComponent(q));
-        hits = await r.json();
+        hits = await (await fetch("/api/search?q=" + encodeURIComponent(q))).json();
     } catch (e) {
         $("status").textContent = "Could not reach the server. Check your connection and try again.";
         return;
@@ -165,7 +216,7 @@ function renderSuggestions() {
         li.setAttribute("role", "option");
         li.innerHTML = "<strong></strong><span></span>";
         li.firstChild.textContent = h.name;
-        li.lastChild.textContent = wingName(h.wing);
+        li.lastChild.textContent = h.floor_label + " · " + wingName(h.wing);
         li.addEventListener("mousedown", (e) => { e.preventDefault(); pick(i); });
         ul.appendChild(li);
     });
@@ -191,41 +242,60 @@ function moveActive(step) {
 }
 
 // ---------- destination -> start -> route ----------
+function resetRoute() {
+    ROUTE = null;
+    $("routeHead").hidden = true;
+    $("steps").replaceChildren();
+    $("stepsTitle").hidden = true;
+}
+
 function chooseDestination(room) {
     destination = room;
     startRoom = null;
     $("searchInput").value = room.name;
     $("status").textContent = "";
-    $("steps").replaceChildren();
-    $("stepsTitle").hidden = true;
-    $("routeLayer").replaceChildren();
-    markRooms();
+    resetRoute();
+    if (viewFloor !== room.floor) switchFloor(room.floor); else drawMap();
     openStartDialog();
 }
 
+let dlgFloor = 2;
 function openStartDialog() {
     $("dlgSub").textContent = "Pick the landmark closest to you. We will show the shortest route to " + destination.name + ".";
     $("startFilter").value = "";
-    renderStartOptions("");
+    dlgFloor = viewFloor;
+    buildDlgTabs();
+    renderStartOptions();
     const dlg = $("startDialog");
     if (!dlg.open) dlg.showModal();
     $("startFilter").focus();
 }
+function buildDlgTabs() {
+    const bar = $("dlgFloors");
+    bar.replaceChildren();
+    Object.keys(FLOORS).forEach((n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = FLOOR_TABS[n];
+        b.classList.toggle("on", Number(n) === dlgFloor);
+        b.addEventListener("click", () => { dlgFloor = Number(n); buildDlgTabs(); renderStartOptions(); });
+        bar.appendChild(b);
+    });
+}
 
-function renderStartOptions(filter) {
-    const f = filter.trim().toLowerCase().replace(/\s+/g, "");
-    const options = FLOOR.rooms.filter((r) => r.id !== destination.id &&
+function renderStartOptions() {
+    const f = $("startFilter").value.trim().toLowerCase().replace(/\s+/g, "");
+    const options = FLOORS[dlgFloor].rooms.map((r) => ROOMS[r.id]).filter((r) => r.id !== destination.id && r.searchable !== false &&
         (!f || (r.name + r.category).toLowerCase().replace(/\s+/g, "").includes(f)));
 
     const quick = $("quick");
     quick.replaceChildren();
     if (!f) {
-        ["F2-MS", "F2-L-LIFT1", "F2-R-LIFT2", "F2-L-LIFT3", "F2-R-LIFT4"].forEach((id) => {
-            if (id === destination.id) return;
+        options.filter((r) => isMS(r) || r.category === "lift").forEach((r) => {
             const b = document.createElement("button");
             b.type = "button";
-            b.textContent = ROOMS[id].name;
-            b.addEventListener("click", () => setStart(ROOMS[id]));
+            b.textContent = r.name;
+            b.addEventListener("click", () => setStart(r));
             quick.appendChild(b);
         });
     }
@@ -246,7 +316,7 @@ function renderStartOptions(filter) {
             list.appendChild(b);
         });
     });
-    if (!options.length) list.textContent = "No landmark matches. Try another word.";
+    if (!options.length) list.textContent = "No landmark matches. Try another word, or switch the floor.";
 }
 
 function setStart(room) {
@@ -257,7 +327,6 @@ function setStart(room) {
 
 async function getRoute() {
     if (!startRoom || !destination) return;
-    markRooms();
     try {
         const r = await fetch("/api/route?from=" + encodeURIComponent(startRoom.id) + "&to=" + encodeURIComponent(destination.id));
         const data = await r.json();
@@ -268,23 +337,38 @@ async function getRoute() {
     }
 }
 
+const LABELS = { start: "Start", arrive: "New floor", change: "Change floor", end: "Arrived" };
+
 function showRoute(data) {
-    $("fromName").textContent = startRoom.name;
-    $("toName").textContent = destination.name;
+    ROUTE = data;
+    $("fromName").textContent = startRoom.name + " (" + startRoom.floor_label + ")";
+    $("toName").textContent = destination.name + " (" + destination.floor_label + ")";
+    const via = $("via");
+    if (data.via.length) {
+        via.hidden = false;
+        via.textContent = "Fastest: " + data.via.map((v) => v.name + (v.mode === "lift" ? " (lift)" : " (stairs)")).join(" then ");
+    } else via.hidden = true;
     $("routeHead").hidden = false;
-    drawRoute(data.path);
 
     const ol = $("steps");
     ol.replaceChildren();
-    data.steps.forEach((text, i) => {
+    data.steps.forEach((s) => {
         const li = document.createElement("li");
-        li.textContent = text;
-        if (i === 0) li.className = "first";
-        else if (i === data.steps.length - 1) li.className = "last";
-        else if (/^(You will pass|The corridor bends)/.test(text)) li.className = "note";
+        li.className = s.kind;
+        if (LABELS[s.kind]) li.dataset.label = LABELS[s.kind] + " · " + FLOORS[s.kind === "change" ? s.to_floor : s.floor].floor_label;
+        li.textContent = s.text;
+        const target = s.kind === "change" ? s.to_floor : s.floor;
+        if (FLOORS[target]) {
+            li.tabIndex = 0;
+            li.title = "Show the " + FLOORS[target].floor_label + " map";
+            const go = () => switchFloor(target);
+            li.addEventListener("click", go);
+            li.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+        }
         ol.appendChild(li);
     });
     $("stepsTitle").hidden = false;
+    switchFloor(data.legs.length ? data.legs[0].floor : viewFloor);
     $("map").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
@@ -292,11 +376,8 @@ function clearAll() {
     destination = startRoom = null;
     $("searchInput").value = "";
     $("status").textContent = "";
-    $("routeHead").hidden = true;
-    $("steps").replaceChildren();
-    $("stepsTitle").hidden = true;
-    $("routeLayer").replaceChildren();
-    markRooms();
+    resetRoute();
+    drawMap();
     $("searchInput").focus();
 }
 
@@ -314,12 +395,16 @@ function voiceSearch() {
 // ---------- start ----------
 document.addEventListener("DOMContentLoaded", async () => {
     try {
-        FLOOR = await (await fetch("/api/floor")).json();
+        const data = await (await fetch("/api/floors")).json();
+        data.floors.forEach((f) => {
+            FLOORS[f.floor] = f;
+            f.rooms.forEach((r) => (ROOMS[r.id] = Object.assign({}, r, { floor: f.floor, floor_label: f.floor_label })));
+        });
     } catch (e) {
         $("status").textContent = "Could not load the floor data. Refresh the page.";
         return;
     }
-    FLOOR.rooms.forEach((r) => (ROOMS[r.id] = r));
+    buildTabs();
     drawMap();
 
     const input = $("searchInput");
@@ -336,17 +421,17 @@ document.addEventListener("DOMContentLoaded", async () => {
         const q = e.target.dataset && e.target.dataset.q;
         if (q) { input.value = q; runSearch(q); input.focus(); }
     });
-    $("startFilter").addEventListener("input", (e) => renderStartOptions(e.target.value));
+    $("startFilter").addEventListener("input", renderStartOptions);
     $("changeStart").addEventListener("click", () => destination && openStartDialog());
     $("clearRoute").addEventListener("click", clearAll);
 
-    // Room/door QR codes can open e.g.  /?to=F2-L-EEE1  or  /?from=F2-MS&to=F2-L-EEE1
+    // QR links:  /?to=F3-L-CL08   or   /?from=F2-MS&to=F3-L-CL08
     const params = new URLSearchParams(location.search);
     const to = ROOMS[params.get("to")], from = ROOMS[params.get("from")];
     if (to) {
         destination = to;
-        $("searchInput").value = to.name;
-        markRooms();
+        input.value = to.name;
+        switchFloor(to.floor);
         if (from) { startRoom = from; getRoute(); } else openStartDialog();
     }
 });

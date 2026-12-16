@@ -1,0 +1,372 @@
+{
+ "floor": 3,
+ "floor_label": "3rd floor",
+ "units": "relative (NOT meters) - placeholder until real measurements are available",
+ "hub_phrase": "main stairs / auditorium passage",
+ "bend_s": 6,
+ "wing_end_s": 12,
+ "rooms": [
+  {
+   "id": "F3-MS",
+   "name": "Third Floor Main Stairs",
+   "category": "stairs",
+   "wing": "centre",
+   "short": "Main Stairs"
+  },
+  {
+   "id": "F3-AUD",
+   "name": "Auditorium",
+   "category": "hall",
+   "wing": "centre",
+   "short": "Auditorium",
+   "hub": true
+  },
+  {
+   "id": "F3-L-LIFT1",
+   "name": "Third Floor Lift 1",
+   "category": "lift",
+   "wing": "left",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 1"
+  },
+  {
+   "id": "F3-L-ST16",
+   "name": "Staff Room 16",
+   "category": "staff",
+   "wing": "left",
+   "side": "outer",
+   "s": 1.3,
+   "short": "Staff 16"
+  },
+  {
+   "id": "F3-L-BEEE",
+   "name": "BEEE Lab",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 2.5,
+   "short": "BEEE Lab",
+   "span": 2
+  },
+  {
+   "id": "F3-L-GWR",
+   "name": "Girls Wash Room",
+   "category": "washroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 3.7,
+   "short": "Girls WR"
+  },
+  {
+   "id": "F3-L-CR46",
+   "name": "CR 46",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 4.5,
+   "short": "CR 46"
+  },
+  {
+   "id": "F3-L-CR47",
+   "name": "CR 47",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 5.3,
+   "short": "CR 47"
+  },
+  {
+   "id": "F3-L-CL08",
+   "name": "Computing Lab 08",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 6.5,
+   "short": "Comp Lab 08"
+  },
+  {
+   "id": "F3-L-AD",
+   "name": "Analogue & Digital Lab",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 7.5,
+   "short": "Analog Digital"
+  },
+  {
+   "id": "F3-L-LST2",
+   "name": "Third Floor L Stairs 02",
+   "category": "stairs",
+   "wing": "left",
+   "side": "outer",
+   "s": 8.5,
+   "short": "L-Stairs 02"
+  },
+  {
+   "id": "F3-L-CR48",
+   "name": "CR 48",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 9.5,
+   "short": "CR 48"
+  },
+  {
+   "id": "F3-L-CR49",
+   "name": "CR 49",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 49"
+  },
+  {
+   "id": "F3-L-STARTUP",
+   "name": "Startup & Venture Lab",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 1.5,
+   "short": "Startup Lab"
+  },
+  {
+   "id": "F3-L-LST1",
+   "name": "Third Floor L Stairs 01",
+   "category": "stairs",
+   "wing": "left",
+   "side": "inner",
+   "s": 3.5,
+   "short": "L-Stairs 01"
+  },
+  {
+   "id": "F3-L-STORE",
+   "name": "Store Room",
+   "category": "store",
+   "wing": "left",
+   "side": "inner",
+   "s": 6.4,
+   "short": "Store",
+   "searchable": false
+  },
+  {
+   "id": "F3-L-CR52",
+   "name": "CR 52",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 7.27,
+   "short": "CR 52"
+  },
+  {
+   "id": "F3-L-CR51",
+   "name": "CR 51",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 8.14,
+   "short": "CR 51"
+  },
+  {
+   "id": "F3-L-ST18",
+   "name": "Staff Room 18",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Staff 18"
+  },
+  {
+   "id": "F3-L-LIFT3",
+   "name": "Third Floor Lift 3",
+   "category": "lift",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Lift 3"
+  },
+  {
+   "id": "F3-L-ST17",
+   "name": "Staff Room 17",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 10.75,
+   "short": "Staff 17"
+  },
+  {
+   "id": "F3-L-CR50",
+   "name": "CR 50",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 11.62,
+   "short": "CR 50"
+  },
+  {
+   "id": "F3-R-LIFT2",
+   "name": "Third Floor Lift 2",
+   "category": "lift",
+   "wing": "right",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 2"
+  },
+  {
+   "id": "F3-R-CAREER",
+   "name": "Career & Development & Industry Relation",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 2.0,
+   "short": "Career Dev",
+   "span": 2
+  },
+  {
+   "id": "F3-R-BWR",
+   "name": "Boys Wash Room",
+   "category": "washroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Boys WR"
+  },
+  {
+   "id": "F3-R-HPL",
+   "name": "High Performance Lab",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 4.5,
+   "short": "High Perf Lab"
+  },
+  {
+   "id": "F3-R-CR45",
+   "name": "CR 45",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 5.5,
+   "short": "CR 45"
+  },
+  {
+   "id": "F3-R-AIDS",
+   "name": "AI & DS Computer Lab 07",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 7.0,
+   "short": "AI&DS Lab 07",
+   "span": 2
+  },
+  {
+   "id": "F3-R-IOT",
+   "name": "IoT & Automation Lab",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 8.5,
+   "short": "IoT Lab"
+  },
+  {
+   "id": "F3-R-RST2",
+   "name": "Third Floor R Stairs 02",
+   "category": "stairs",
+   "wing": "right",
+   "side": "outer",
+   "s": 9.5,
+   "short": "R-Stairs 02"
+  },
+  {
+   "id": "F3-R-CR44",
+   "name": "CR 44",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 44"
+  },
+  {
+   "id": "F3-R-CR43",
+   "name": "CR 43",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 11.5,
+   "short": "CR 43"
+  },
+  {
+   "id": "F3-R-DESIGN",
+   "name": "Design Thinking, Huddle & Product Innovation Lab",
+   "category": "lab",
+   "wing": "right",
+   "side": "inner",
+   "s": 1.5,
+   "short": "Design Think"
+  },
+  {
+   "id": "F3-R-RST1",
+   "name": "Third Floor R Stairs 01",
+   "category": "stairs",
+   "wing": "right",
+   "side": "inner",
+   "s": 3.5,
+   "short": "R-Stairs 01"
+  },
+  {
+   "id": "F3-R-STORE",
+   "name": "Store Room",
+   "category": "store",
+   "wing": "right",
+   "side": "inner",
+   "s": 6.4,
+   "short": "Store",
+   "searchable": false
+  },
+  {
+   "id": "F3-R-SEM",
+   "name": "Seminar Hall 01",
+   "category": "hall",
+   "wing": "right",
+   "side": "inner",
+   "s": 7.27,
+   "short": "Seminar 01"
+  },
+  {
+   "id": "F3-R-ST14",
+   "name": "Staff Room 14",
+   "category": "staff",
+   "wing": "right",
+   "side": "inner",
+   "s": 8.14,
+   "short": "Staff 14"
+  },
+  {
+   "id": "F3-R-LIFT4",
+   "name": "Third Floor Lift 4",
+   "category": "lift",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Lift 4"
+  },
+  {
+   "id": "F3-R-ST15",
+   "name": "Staff Room 15",
+   "category": "staff",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Staff 15"
+  },
+  {
+   "id": "F3-R-CR42",
+   "name": "CR 42",
+   "category": "classroom",
+   "wing": "right",
+   "side": "inner",
+   "s": 10.75,
+   "short": "CR 42"
+  }
+ ]
+}

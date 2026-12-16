@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><h1>Academic Block-1 Navigation</h1> | Kishkinda University</title>
+    <title>Academic Block 1 Navigation | Kishkinda University</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -12,7 +12,7 @@
     <div class="brand">
         <img src="{{ url_for('static', filename='logo.png') }}" alt="Kishkinda University logo">
         <div>
-            <h1>Academic Block-1 Navigation</h1>
+            <h1>Academic Block 1 Navigation</h1>
             <p>Kishkinda University</p>
         </div>
     </div>
@@ -40,22 +40,18 @@
             <button type="button" data-q="washroom">Washrooms</button>
             <button type="button" data-q="lift">Lifts</button>
             <button type="button" data-q="stairs">Stairs</button>
+            <button type="button" data-q="hall">Halls</button>
         </div>
         <p id="status" aria-live="polite"></p>
     </section>
 
     <section class="mapsec">
-        <div class="floorbar" aria-label="Floors">
-            <button type="button" disabled title="Coming soon">Ground</button>
-            <button type="button" disabled title="Coming soon">1st</button>
-            <button type="button" class="on" aria-pressed="true">2nd Floor</button>
-            <button type="button" disabled title="Coming soon">3rd</button>
-            <button type="button" disabled title="Coming soon">4th</button>
-        </div>
+        <div class="floorbar" id="floorbar" aria-label="Floors"></div>
 
         <div id="routeHead" class="route-head" hidden>
             <div class="ft"><span class="dot from"></span><span id="fromName"></span></div>
             <div class="ft"><span class="dot to"></span><span id="toName"></span></div>
+            <p id="via" class="via" hidden></p>
             <div class="route-actions">
                 <button type="button" id="changeStart">Change start</button>
                 <button type="button" id="clearRoute">New search</button>
@@ -64,7 +60,7 @@
 
         <div class="map-wrap">
             <svg id="map" viewBox="0 0 1000 630" role="img"
-                 aria-label="Schematic map of the 2nd floor. Tap a room to choose it as your destination."></svg>
+                 aria-label="Schematic floor map. Tap a room to choose it as your destination."></svg>
         </div>
         <p class="map-note">Schematic map, not to scale. Tap any room to set it as your destination.</p>
 
@@ -79,12 +75,13 @@
         <button class="x" aria-label="Close">✕</button>
     </form>
     <p id="dlgSub"></p>
+    <div id="dlgFloors" class="dlg-floors"></div>
     <input id="startFilter" type="text" autocomplete="off" placeholder="Search a landmark near you" aria-label="Search your current location">
     <div id="quick" class="quick"></div>
     <div id="startList" class="start-list"></div>
 </dialog>
 
-<footer><p><footer><p>Academic Block-1 Navigation| Kishkinda University</p></footer>
+<footer><p>Academic Block 1 Navigation | Kishkinda University</p></footer>
 
 <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>

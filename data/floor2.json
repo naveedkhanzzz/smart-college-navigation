@@ -6,21 +6,22 @@
  "rooms": [
   {
    "id": "F2-MS",
-   "name": "2nd floor Main Stairs",
+   "name": "Second Floor Main Stairs",
    "category": "stairs",
    "wing": "centre",
-   "short": "Main Stairs"
+   "short": "2nd floor Main Stairs"
   },
   {
    "id": "F2-BAL",
    "name": "Balcony",
    "category": "balcony",
    "wing": "centre",
-   "short": "Balcony"
+   "short": "Balcony",
+   "hub": true
   },
   {
    "id": "F2-L-LIFT1",
-   "name": "Lift 1",
+   "name": "Second Floor Lift 1",
    "category": "lift",
    "wing": "left",
    "side": "outer",
@@ -92,7 +93,7 @@
   },
   {
    "id": "F2-L-LST2",
-   "name": "L Stairs 02",
+   "name": "Second Floor L Stairs 02",
    "category": "stairs",
    "wing": "left",
    "side": "outer",
@@ -128,7 +129,7 @@
   },
   {
    "id": "F2-L-LST1",
-   "name": "L Stairs 01",
+   "name": "Second Floor L Stairs 01",
    "category": "stairs",
    "wing": "left",
    "side": "inner",
@@ -173,7 +174,7 @@
   },
   {
    "id": "F2-L-LIFT3",
-   "name": "Lift 3",
+   "name": "Second Floor Lift 3",
    "category": "lift",
    "wing": "left",
    "side": "inner",
@@ -200,7 +201,7 @@
   },
   {
    "id": "F2-R-LIFT2",
-   "name": "Lift 2",
+   "name": "Second Floor Lift 2",
    "category": "lift",
    "wing": "right",
    "side": "outer",
@@ -281,7 +282,7 @@
   },
   {
    "id": "F2-R-RST2",
-   "name": "R Stairs 02",
+   "name": "Second Floor R Stairs 02",
    "category": "stairs",
    "wing": "right",
    "side": "outer",
@@ -317,7 +318,7 @@
   },
   {
    "id": "F2-R-RST1",
-   "name": "R Stairs 01",
+   "name": "Second Floor R Stairs 01",
    "category": "stairs",
    "wing": "right",
    "side": "inner",
@@ -353,7 +354,7 @@
   },
   {
    "id": "F2-R-LIFT4",
-   "name": "Lift 4",
+   "name": "Second Floor Lift 4",
    "category": "lift",
    "wing": "right",
    "side": "inner",
@@ -378,5 +379,7 @@
    "s": 10.75,
    "short": "CR 25"
   }
- ]
+ ],
+ "floor_label": "2nd floor",
+ "hub_phrase": "main stairs / balcony area"
 }
