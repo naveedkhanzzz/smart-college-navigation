@@ -1,0 +1,408 @@
+{
+ "floor": 4,
+ "floor_label": "4th floor",
+ "units": "relative (NOT meters) - placeholder until real measurements are available",
+ "hub_phrase": "passage in front of the main stairs",
+ "bend_s": 6,
+ "wing_end_s": 12,
+ "rooms": [
+  {
+   "id": "F4-MS",
+   "name": "Fourth Floor Main Stairs",
+   "category": "stairs",
+   "wing": "centre",
+   "short": "4th floor Main Stairs"
+  },
+  {
+   "id": "F4-PASS",
+   "name": "Main Stairs Passage",
+   "category": "hall",
+   "wing": "centre",
+   "short": "Main Stairs Passage",
+   "hub": true,
+   "searchable": false
+  },
+  {
+   "id": "F4-L-LIFT1",
+   "name": "Fourth Floor Lift 1",
+   "category": "lift",
+   "wing": "left",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 1"
+  },
+  {
+   "id": "F4-L-CENTRAL",
+   "name": "Central Instrumentation",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Central Instr"
+  },
+  {
+   "id": "F4-L-PHARMACOL",
+   "name": "Pharmacology Lab",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 2.5,
+   "short": "Pharmacol Lab"
+  },
+  {
+   "id": "F4-L-GWR",
+   "name": "Girls Wash Room",
+   "category": "washroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Girls WR"
+  },
+  {
+   "id": "F4-L-CR56",
+   "name": "CR 56",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 4.5,
+   "short": "CR 56"
+  },
+  {
+   "id": "F4-L-CR57",
+   "name": "CR 57",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 5.5,
+   "short": "CR 57"
+  },
+  {
+   "id": "F4-L-SEM2",
+   "name": "Seminar Hall 02",
+   "category": "hall",
+   "wing": "left",
+   "side": "outer",
+   "s": 6.5,
+   "short": "Seminar 02"
+  },
+  {
+   "id": "F4-L-CL09",
+   "name": "Computing Lab 09",
+   "category": "lab",
+   "wing": "left",
+   "side": "outer",
+   "s": 7.5,
+   "short": "Comp Lab 09"
+  },
+  {
+   "id": "F4-L-LST2",
+   "name": "Fourth Floor L Stairs 02",
+   "category": "stairs",
+   "wing": "left",
+   "side": "outer",
+   "s": 8.5,
+   "short": "L-Stairs 02"
+  },
+  {
+   "id": "F4-L-CR58",
+   "name": "CR 58",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 9.5,
+   "short": "CR 58"
+  },
+  {
+   "id": "F4-L-CR59",
+   "name": "CR 59",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 59"
+  },
+  {
+   "id": "F4-L-STORE1",
+   "name": "Store Room 1",
+   "category": "store",
+   "wing": "left",
+   "side": "inner",
+   "s": 0.5,
+   "short": "Store 1",
+   "searchable": false
+  },
+  {
+   "id": "F4-L-MUSEUM",
+   "name": "Museum Room",
+   "category": "other",
+   "wing": "left",
+   "side": "inner",
+   "s": 1.3,
+   "short": "Museum"
+  },
+  {
+   "id": "F4-L-MACHINE",
+   "name": "Machine Room",
+   "category": "other",
+   "wing": "left",
+   "side": "inner",
+   "s": 2.1,
+   "short": "Machine Room"
+  },
+  {
+   "id": "F4-L-LST1",
+   "name": "Fourth Floor L Stairs 01",
+   "category": "stairs",
+   "wing": "left",
+   "side": "inner",
+   "s": 2.9,
+   "short": "L-Stairs 01"
+  },
+  {
+   "id": "F4-L-STORE",
+   "name": "Store Room",
+   "category": "store",
+   "wing": "left",
+   "side": "inner",
+   "s": 3.7,
+   "short": "Store",
+   "searchable": false
+  },
+  {
+   "id": "F4-L-PHARMACOG",
+   "name": "Pharmacognosy Lab",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 7.27,
+   "short": "Pharma Cognosy"
+  },
+  {
+   "id": "F4-L-HAP2",
+   "name": "Human Anatomy Physiology Lab 02",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 8.14,
+   "short": "Anat. Lab 02"
+  },
+  {
+   "id": "F4-L-ST23",
+   "name": "Staff Room 23",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Staff 23"
+  },
+  {
+   "id": "F4-L-LIFT3",
+   "name": "Fourth Floor Lift 3",
+   "category": "lift",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Lift 3"
+  },
+  {
+   "id": "F4-L-ST22",
+   "name": "Staff Room 22",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 10.75,
+   "short": "Staff 22"
+  },
+  {
+   "id": "F4-L-CR60",
+   "name": "CR 60",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 11.62,
+   "short": "CR 60"
+  },
+  {
+   "id": "F4-R-LIFT2",
+   "name": "Fourth Floor Lift 2",
+   "category": "lift",
+   "wing": "right",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 2"
+  },
+  {
+   "id": "F4-R-PROFDEAN",
+   "name": "Prof & Dean FPS B.Pharma",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Prof & Dean"
+  },
+  {
+   "id": "F4-R-ADMIN",
+   "name": "Admin & Academic Office",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 2.5,
+   "short": "Admin Office"
+  },
+  {
+   "id": "F4-R-BWR",
+   "name": "Boys Wash Room",
+   "category": "washroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Boys WR"
+  },
+  {
+   "id": "F4-R-PHARMAL01",
+   "name": "Pharmaceutical Lab 01",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 4.5,
+   "short": "Pharma Lab 01"
+  },
+  {
+   "id": "F4-R-BIOCHEM",
+   "name": "Biochem Lab 03",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 5.5,
+   "short": "Biochem 03"
+  },
+  {
+   "id": "F4-R-PCHEM2",
+   "name": "Pharmaceutical Chemistry Lab 02",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 7.5,
+   "short": "Pharm Chem 02"
+  },
+  {
+   "id": "F4-R-PCS2",
+   "name": "Pharmaceutics Lab 02",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 8.5,
+   "short": "Pharmcs 02"
+  },
+  {
+   "id": "F4-R-RST2",
+   "name": "Fourth Floor R Stairs 02",
+   "category": "stairs",
+   "wing": "right",
+   "side": "outer",
+   "s": 9.5,
+   "short": "R-Stairs 02"
+  },
+  {
+   "id": "F4-R-CR55",
+   "name": "CR 55",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 55"
+  },
+  {
+   "id": "F4-R-CR54",
+   "name": "CR 54",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 11.5,
+   "short": "CR 54"
+  },
+  {
+   "id": "F4-R-STORE2",
+   "name": "Store Room 2",
+   "category": "store",
+   "wing": "right",
+   "side": "inner",
+   "s": 0.5,
+   "short": "Store 2",
+   "searchable": false
+  },
+  {
+   "id": "F4-R-LIB",
+   "name": "B-Pharma Library",
+   "category": "library",
+   "wing": "right",
+   "side": "inner",
+   "s": 2.0,
+   "short": "B-Pharma Library",
+   "span": 2
+  },
+  {
+   "id": "F4-R-RST1",
+   "name": "Fourth Floor R Stairs 01",
+   "category": "stairs",
+   "wing": "right",
+   "side": "inner",
+   "s": 3.5,
+   "short": "R-Stairs 01"
+  },
+  {
+   "id": "F4-R-HOD",
+   "name": "HOD Pharma",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 6.4,
+   "short": "HOD Pharma"
+  },
+  {
+   "id": "F4-R-PCS1",
+   "name": "Pharmaceutics Lab 01",
+   "category": "lab",
+   "wing": "right",
+   "side": "inner",
+   "s": 7.27,
+   "short": "Pharmcs 01"
+  },
+  {
+   "id": "F4-R-ST19",
+   "name": "Staff Room 19",
+   "category": "staff",
+   "wing": "right",
+   "side": "inner",
+   "s": 8.14,
+   "short": "Staff 19"
+  },
+  {
+   "id": "F4-R-LIFT4",
+   "name": "Fourth Floor Lift 4",
+   "category": "lift",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Lift 4"
+  },
+  {
+   "id": "F4-R-ST20",
+   "name": "Staff Room 20",
+   "category": "staff",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Staff 20"
+  },
+  {
+   "id": "F4-R-CR53",
+   "name": "CR 53",
+   "category": "classroom",
+   "wing": "right",
+   "side": "inner",
+   "s": 10.75,
+   "short": "CR 53"
+  }
+ ]
+}
