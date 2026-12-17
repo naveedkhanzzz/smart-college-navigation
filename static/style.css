@@ -63,7 +63,7 @@ main { width: 92%; max-width: 1100px; margin: 0 auto; padding-bottom: 30px; }
 .rm.cat-washroom rect { fill: #eaeefb; stroke: #a5b4e6; }
 .rm.cat-cabin rect { fill: #f3e9fb; stroke: #c9a6e6; }
 .rm.cat-staff rect { fill: #f1f3f6; stroke: #c3cad6; }
-.rm.cat-balcony rect, .rm.cat-hall rect { fill: #e8f6f8; stroke: #8cc9d1; }
+.rm.cat-balcony rect, .rm.cat-hall rect, .rm.cat-lounge rect { fill: #e8f6f8; stroke: #8cc9d1; }
 .rm.cat-store rect { fill: #f7f7f7; stroke: #d5d9e0; stroke-dasharray: 4 3; }
 .rm.nosearch { cursor: default; }
 .rm.nosearch:hover rect { fill: #f7f7f7; }

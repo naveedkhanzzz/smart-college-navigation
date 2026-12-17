@@ -49,6 +49,9 @@ def build_graph(floors, rooms, allow=("stairs", "lift")):
         hub = next(r["id"] for r in d["rooms"] if r.get("hub"))
         ms = next(r["id"] for r in d["rooms"] if r["id"].endswith("-MS"))
         link(ms, hub, 1.0)
+        for r in d["rooms"]:                         # any other centre landmark (e.g. Direct Entry Stairs) opens onto the hub
+            if r["wing"] == "centre" and r["id"] not in (hub, ms):
+                link(r["id"], hub, 1.0)
         for wing in ("left", "right"):
             wr = [r for r in d["rooms"] if r["wing"] == wing]
             s_vals = sorted({0.0, float(d["bend_s"]), float(d["wing_end_s"])} | {float(r["s"]) for r in wr})

@@ -20,6 +20,8 @@ const GEO = {
 };
 const MS_BOX = { x: 450, y: 508, w: 100, h: 48 };
 const HUB_BOX = { x: 410, y: 566, w: 180, h: 46 };
+const DES_BOX = { x: 430, y: 628, w: 140, h: 46 };      // Direct Entry Stairs, drawn below the 1st floor lounge
+const MAP_H = 630, MAP_H_TALL = 692;                    // the map is taller only on a floor that has the entry stairs
 const SLOT = 48, DEPTH = 52, HALF_CORR = 17;
 const BEND = 6, END = 12;
 
@@ -44,9 +46,11 @@ function innerNormal(wing, s) {
     return n;
 }
 function isMS(room) { return room.id.endsWith("-MS"); }
+function isDES(room) { return room.id.endsWith("-DES"); }
+function centreBox(room) { return isMS(room) ? MS_BOX : isDES(room) ? DES_BOX : HUB_BOX; }
 function roomCenter(room) {
     if (room.wing === "centre") {
-        const b = isMS(room) ? MS_BOX : HUB_BOX;
+        const b = centreBox(room);
         return [b.x + b.w / 2, b.y + b.h / 2];
     }
     const p = wingPoint(room.wing, room.s), n = innerNormal(room.wing, room.s);
@@ -84,6 +88,7 @@ function drawMap() {
     const svg = $("map");
     svg.replaceChildren();
     const floor = FLOORS[viewFloor];
+    svg.setAttribute("viewBox", "0 0 1000 " + (floor.rooms.some(isDES) ? MAP_H_TALL : MAP_H));
     const base = el("g", {}, svg);
     ["left", "right"].forEach((wing) => {
         el("polyline", { points: GEO[wing].pts.map((p) => p.join(",")).join(" "), class: "corridor" }, base);
@@ -96,7 +101,7 @@ function drawMap() {
         const g = el("g", { class: "rm cat-" + room.category + (clickable ? "" : " nosearch"), "data-id": room.id }, base);
         if (clickable) { g.setAttribute("tabindex", 0); g.setAttribute("role", "button"); g.setAttribute("aria-label", room.name); }
         if (room.wing === "centre") {
-            const b = isMS(room) ? MS_BOX : HUB_BOX;
+            const b = centreBox(room);
             el("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 6 }, g);
             const t = el("text", { x: cx, y: cy + 4, "text-anchor": "middle", "font-size": 12 }, g);
             t.textContent = room.short || room.name;

@@ -1,0 +1,410 @@
+{
+ "floor": 1,
+ "units": "relative (NOT meters) - placeholder until real measurements are available",
+ "bend_s": 6,
+ "wing_end_s": 12,
+ "rooms": [
+  {
+   "id": "F1-MS",
+   "name": "First Floor Main Stairs",
+   "category": "stairs",
+   "wing": "centre",
+   "short": "1st floor Main Stairs"
+  },
+  {
+   "id": "F1-LOUNGE",
+   "name": "Lounge Area",
+   "category": "lounge",
+   "wing": "centre",
+   "short": "Lounge Area",
+   "hub": true
+  },
+  {
+   "id": "F1-DES",
+   "name": "Direct Entry Stairs",
+   "category": "stairs",
+   "wing": "centre",
+   "short": "Direct Entry Stairs"
+  },
+  {
+   "id": "F1-L-LIFT1",
+   "name": "First Floor Lift 1",
+   "category": "lift",
+   "wing": "left",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 1"
+  },
+  {
+   "id": "F1-L-ST05",
+   "name": "Staff Room 05",
+   "category": "staff",
+   "wing": "left",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Staff 05"
+  },
+  {
+   "id": "F1-L-CR16",
+   "name": "CR 16",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 2.5,
+   "short": "CR 16"
+  },
+  {
+   "id": "F1-L-GWR",
+   "name": "Girls Wash Room",
+   "category": "washroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Girls WR"
+  },
+  {
+   "id": "F1-L-CR17",
+   "name": "CR 17",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 4.5,
+   "short": "CR 17"
+  },
+  {
+   "id": "F1-L-CR18",
+   "name": "CR 18",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 5.5,
+   "short": "CR 18"
+  },
+  {
+   "id": "F1-L-CR19",
+   "name": "CR 19",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 6.5,
+   "short": "CR 19"
+  },
+  {
+   "id": "F1-L-CR20",
+   "name": "CR 20",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 7.5,
+   "short": "CR 20"
+  },
+  {
+   "id": "F1-L-CR21",
+   "name": "CR 21",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 8.5,
+   "short": "CR 21"
+  },
+  {
+   "id": "F1-L-LST2",
+   "name": "First Floor L Stairs 02",
+   "category": "stairs",
+   "wing": "left",
+   "side": "outer",
+   "s": 9.5,
+   "short": "L-Stairs 02"
+  },
+  {
+   "id": "F1-L-CR22",
+   "name": "CR 22",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 22"
+  },
+  {
+   "id": "F1-L-CR23",
+   "name": "CR 23",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 11.5,
+   "short": "CR 23"
+  },
+  {
+   "id": "F1-L-ADM",
+   "name": "Admission Consultancy Room",
+   "category": "cabin",
+   "wing": "left",
+   "side": "inner",
+   "s": 0.9,
+   "short": "Admission"
+  },
+  {
+   "id": "F1-L-CL05",
+   "name": "Computing Lab 05",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 2.2,
+   "short": "Comp Lab 05"
+  },
+  {
+   "id": "F1-L-LST1",
+   "name": "First Floor L Stairs 01",
+   "category": "stairs",
+   "wing": "left",
+   "side": "inner",
+   "s": 3.5,
+   "short": "L-Stairs 01"
+  },
+  {
+   "id": "F1-L-ST08",
+   "name": "Staff Room 08",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 6.4,
+   "short": "Staff 08"
+  },
+  {
+   "id": "F1-L-CL04",
+   "name": "Computing Lab 04",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 7.27,
+   "short": "Comp Lab 04"
+  },
+  {
+   "id": "F1-L-ST07",
+   "name": "Staff Room 07",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 8.14,
+   "short": "Staff 07"
+  },
+  {
+   "id": "F1-L-ST06",
+   "name": "Staff Room 06",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Staff 06"
+  },
+  {
+   "id": "F1-L-LIFT3",
+   "name": "First Floor Lift 3",
+   "category": "lift",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Lift 3"
+  },
+  {
+   "id": "F1-L-CSE",
+   "name": "Prof & Chair CSE",
+   "category": "cabin",
+   "wing": "left",
+   "side": "inner",
+   "s": 10.75,
+   "short": "Prof Chair CSE"
+  },
+  {
+   "id": "F1-L-CR24",
+   "name": "CR 24",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 11.62,
+   "short": "CR 24"
+  },
+  {
+   "id": "F1-R-LIFT2",
+   "name": "First Floor Lift 2",
+   "category": "lift",
+   "wing": "right",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 2"
+  },
+  {
+   "id": "F1-R-ST04",
+   "name": "Staff Room 04",
+   "category": "staff",
+   "wing": "right",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Staff 04"
+  },
+  {
+   "id": "F1-R-CR15",
+   "name": "CR 15",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 2.5,
+   "short": "CR 15"
+  },
+  {
+   "id": "F1-R-BWR",
+   "name": "Boys Wash Room",
+   "category": "washroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Boys WR"
+  },
+  {
+   "id": "F1-R-FET",
+   "name": "Prof & Dean FET",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 4.5,
+   "short": "Prof Dean FET"
+  },
+  {
+   "id": "F1-R-MGMT1",
+   "name": "Management Room",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 5.5,
+   "short": "Management"
+  },
+  {
+   "id": "F1-R-MGMT2",
+   "name": "Management 2",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 6.5,
+   "short": "Management 2"
+  },
+  {
+   "id": "F1-R-CONF",
+   "name": "Conference Room",
+   "category": "hall",
+   "wing": "right",
+   "side": "outer",
+   "s": 7.5,
+   "short": "Conference"
+  },
+  {
+   "id": "F1-R-VC",
+   "name": "Vice Chancellor",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 8.5,
+   "short": "Vice Chancellor"
+  },
+  {
+   "id": "F1-R-RST2",
+   "name": "First Floor R Stairs 02",
+   "category": "stairs",
+   "wing": "right",
+   "side": "outer",
+   "s": 9.5,
+   "short": "R-Stairs 02"
+  },
+  {
+   "id": "F1-R-EXAM",
+   "name": "Examination Department",
+   "category": "cabin",
+   "wing": "right",
+   "side": "outer",
+   "s": 10.5,
+   "short": "Exam Dept"
+  },
+  {
+   "id": "F1-R-PDSA",
+   "name": "Prof & Dean Student Affairs",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 0.9,
+   "short": "Dean Student Affairs"
+  },
+  {
+   "id": "F1-R-CL03",
+   "name": "Computing Lab 03",
+   "category": "lab",
+   "wing": "right",
+   "side": "inner",
+   "s": 2.2,
+   "short": "Comp Lab 03"
+  },
+  {
+   "id": "F1-R-RST1",
+   "name": "First Floor R Stairs 01",
+   "category": "stairs",
+   "wing": "right",
+   "side": "inner",
+   "s": 3.5,
+   "short": "R-Stairs 01"
+  },
+  {
+   "id": "F1-R-PANTRY",
+   "name": "Pantry",
+   "category": "other",
+   "wing": "right",
+   "side": "inner",
+   "s": 6.4,
+   "short": "Pantry"
+  },
+  {
+   "id": "F1-R-FINOFFICER",
+   "name": "Finance Officer",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 7.27,
+   "short": "Finance Officer"
+  },
+  {
+   "id": "F1-R-FINOFFICE",
+   "name": "Finance Office",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 8.14,
+   "short": "Finance Office"
+  },
+  {
+   "id": "F1-R-REGOFF",
+   "name": "Registrar Office",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.01,
+   "short": "Registrar Office"
+  },
+  {
+   "id": "F1-R-REGPVC",
+   "name": "Registrar / Pro Vice Chancellor",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.88,
+   "short": "Registrar PVC"
+  },
+  {
+   "id": "F1-R-LIFT4",
+   "name": "First Floor Lift 4",
+   "category": "lift",
+   "wing": "right",
+   "side": "inner",
+   "s": 10.75,
+   "short": "Lift 4"
+  }
+ ],
+ "floor_label": "1st floor",
+ "hub_phrase": "lounge area"
+}
