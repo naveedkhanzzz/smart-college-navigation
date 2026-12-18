@@ -1,0 +1,424 @@
+{
+ "floor": 0,
+ "units": "relative (NOT meters) - placeholder until real measurements are available",
+ "bend_s": 6,
+ "wing_end_s": 12,
+ "rooms": [
+  {
+   "id": "F0-MS",
+   "name": "Ground Floor Main Stairs",
+   "category": "stairs",
+   "wing": "centre",
+   "short": "Main Stairs"
+  },
+  {
+   "id": "F0-WALK",
+   "name": "Main Stairs Walkway",
+   "category": "hall",
+   "wing": "centre",
+   "short": "Walkway",
+   "hub": true,
+   "searchable": false
+  },
+  {
+   "id": "F0-ENTA",
+   "name": "Ground Floor Entrance A",
+   "category": "entrance",
+   "wing": "centre",
+   "short": "Entrance A"
+  },
+  {
+   "id": "F0-ENTB",
+   "name": "Ground Floor Entrance B",
+   "category": "entrance",
+   "wing": "centre",
+   "short": "Entrance B"
+  },
+  {
+   "id": "F0-L-LIFT1",
+   "name": "Ground Floor Lift 1",
+   "category": "lift",
+   "wing": "left",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 1"
+  },
+  {
+   "id": "F0-L-POWER",
+   "name": "Power Room",
+   "category": "other",
+   "wing": "left",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Power Room",
+   "searchable": false
+  },
+  {
+   "id": "F0-L-LIB",
+   "name": "B.Tech Library",
+   "category": "library",
+   "wing": "left",
+   "side": "outer",
+   "s": 2.5,
+   "short": "B.Tech Library"
+  },
+  {
+   "id": "F0-L-GWR",
+   "name": "Girls Wash Room",
+   "category": "washroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Girls WR"
+  },
+  {
+   "id": "F0-L-CR07",
+   "name": "CR 07",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 4.5,
+   "short": "CR 07"
+  },
+  {
+   "id": "F0-L-CR08",
+   "name": "CR 08",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 5.5,
+   "short": "CR 08"
+  },
+  {
+   "id": "F0-L-CR09",
+   "name": "CR 09",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 6.5,
+   "short": "CR 09"
+  },
+  {
+   "id": "F0-L-CR10",
+   "name": "CR 10",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 7.5,
+   "short": "CR 10"
+  },
+  {
+   "id": "F0-L-CR11",
+   "name": "CR 11",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 8.5,
+   "short": "CR 11"
+  },
+  {
+   "id": "F0-L-LST2",
+   "name": "Ground Floor L Stairs 02",
+   "category": "stairs",
+   "wing": "left",
+   "side": "outer",
+   "s": 9.5,
+   "short": "L-Stairs 02"
+  },
+  {
+   "id": "F0-L-CR12",
+   "name": "CR 12",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 12"
+  },
+  {
+   "id": "F0-L-CR13",
+   "name": "CR 13",
+   "category": "classroom",
+   "wing": "left",
+   "side": "outer",
+   "s": 11.5,
+   "short": "CR 13"
+  },
+  {
+   "id": "F0-L-CNT",
+   "name": "Counters C 1-5",
+   "category": "counter",
+   "wing": "left",
+   "side": "inner",
+   "s": 0.95,
+   "short": "Counters 1-5",
+   "span": 2
+  },
+  {
+   "id": "F0-L-ADMO",
+   "name": "Administrative Officer",
+   "category": "cabin",
+   "wing": "left",
+   "side": "inner",
+   "s": 2.25,
+   "short": "Admin Officer"
+  },
+  {
+   "id": "F0-L-CL02",
+   "name": "Computing Lab 02",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 3.05,
+   "short": "Comp Lab 02"
+  },
+  {
+   "id": "F0-L-LST1",
+   "name": "Ground Floor L Stairs 01",
+   "category": "stairs",
+   "wing": "left",
+   "side": "inner",
+   "s": 3.85,
+   "short": "L-Stairs 01"
+  },
+  {
+   "id": "F0-L-MATHS",
+   "name": "Prof & Chair Maths",
+   "category": "cabin",
+   "wing": "left",
+   "side": "inner",
+   "s": 6.4,
+   "short": "Prof Chair Maths"
+  },
+  {
+   "id": "F0-L-CHEM",
+   "name": "Chemistry Lab",
+   "category": "lab",
+   "wing": "left",
+   "side": "inner",
+   "s": 7.3,
+   "short": "Chemistry Lab"
+  },
+  {
+   "id": "F0-L-ACCCHEM",
+   "name": "Acc Prof & Chair Chem",
+   "category": "cabin",
+   "wing": "left",
+   "side": "inner",
+   "s": 8.2,
+   "short": "Acc Prof Chem"
+  },
+  {
+   "id": "F0-L-LIFT3",
+   "name": "Ground Floor Lift 3",
+   "category": "lift",
+   "wing": "left",
+   "side": "inner",
+   "s": 9.1,
+   "short": "Lift 3"
+  },
+  {
+   "id": "F0-L-ST03",
+   "name": "Staff Room 03",
+   "category": "staff",
+   "wing": "left",
+   "side": "inner",
+   "s": 10.0,
+   "short": "Staff 03"
+  },
+  {
+   "id": "F0-L-CR14",
+   "name": "CR 14",
+   "category": "classroom",
+   "wing": "left",
+   "side": "inner",
+   "s": 10.9,
+   "short": "CR 14"
+  },
+  {
+   "id": "F0-R-LIFT2",
+   "name": "Ground Floor Lift 2",
+   "category": "lift",
+   "wing": "right",
+   "side": "outer",
+   "s": 0.5,
+   "short": "Lift 2"
+  },
+  {
+   "id": "F0-R-SEC",
+   "name": "Computer Security Office",
+   "category": "other",
+   "wing": "right",
+   "side": "outer",
+   "s": 1.5,
+   "short": "Security Office",
+   "searchable": false
+  },
+  {
+   "id": "F0-R-BWR",
+   "name": "Boys Wash Room",
+   "category": "washroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 3.5,
+   "short": "Boys WR"
+  },
+  {
+   "id": "F0-R-CCC",
+   "name": "Central Computing Centre",
+   "category": "lab",
+   "wing": "right",
+   "side": "outer",
+   "s": 4.85,
+   "short": "Central Computing",
+   "span": 2
+  },
+  {
+   "id": "F0-R-CR06",
+   "name": "CR 06",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 6.5,
+   "short": "CR 06"
+  },
+  {
+   "id": "F0-R-CR05",
+   "name": "CR 05",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 7.5,
+   "short": "CR 05"
+  },
+  {
+   "id": "F0-R-CR04",
+   "name": "CR 04",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 8.5,
+   "short": "CR 04"
+  },
+  {
+   "id": "F0-R-RST2",
+   "name": "Ground Floor R Stairs 02",
+   "category": "stairs",
+   "wing": "right",
+   "side": "outer",
+   "s": 9.5,
+   "short": "R-Stairs 02"
+  },
+  {
+   "id": "F0-R-CR03",
+   "name": "CR 03",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 10.5,
+   "short": "CR 03"
+  },
+  {
+   "id": "F0-R-CR02",
+   "name": "CR 02",
+   "category": "classroom",
+   "wing": "right",
+   "side": "outer",
+   "s": 11.5,
+   "short": "CR 02"
+  },
+  {
+   "id": "F0-R-CNT",
+   "name": "Counters C 6-10",
+   "category": "counter",
+   "wing": "right",
+   "side": "inner",
+   "s": 0.95,
+   "short": "Counters 6-10",
+   "span": 2
+  },
+  {
+   "id": "F0-R-CCTV",
+   "name": "Data Centre CCTV Room",
+   "category": "other",
+   "wing": "right",
+   "side": "inner",
+   "s": 2.25,
+   "short": "Data Centre CCTV",
+   "searchable": false
+  },
+  {
+   "id": "F0-R-CL01",
+   "name": "Computing Lab 01",
+   "category": "lab",
+   "wing": "right",
+   "side": "inner",
+   "s": 3.05,
+   "short": "Comp Lab 01"
+  },
+  {
+   "id": "F0-R-RST1",
+   "name": "Ground Floor R Stairs 01",
+   "category": "stairs",
+   "wing": "right",
+   "side": "inner",
+   "s": 3.85,
+   "short": "R-Stairs 01"
+  },
+  {
+   "id": "F0-R-ST01",
+   "name": "Staff Room 01",
+   "category": "staff",
+   "wing": "right",
+   "side": "inner",
+   "s": 6.4,
+   "short": "Staff 01"
+  },
+  {
+   "id": "F0-R-PHYS",
+   "name": "Physics Lab",
+   "category": "lab",
+   "wing": "right",
+   "side": "inner",
+   "s": 7.3,
+   "short": "Physics Lab"
+  },
+  {
+   "id": "F0-R-PROFPHY",
+   "name": "Prof & Chair Physics",
+   "category": "cabin",
+   "wing": "right",
+   "side": "inner",
+   "s": 8.2,
+   "short": "Prof Chair Physics"
+  },
+  {
+   "id": "F0-R-LIFT4",
+   "name": "Ground Floor Lift 4",
+   "category": "lift",
+   "wing": "right",
+   "side": "inner",
+   "s": 9.1,
+   "short": "Lift 4"
+  },
+  {
+   "id": "F0-R-ST02",
+   "name": "Staff Room 02",
+   "category": "staff",
+   "wing": "right",
+   "side": "inner",
+   "s": 10.0,
+   "short": "Staff 02"
+  },
+  {
+   "id": "F0-R-CR01",
+   "name": "CR 01",
+   "category": "classroom",
+   "wing": "right",
+   "side": "inner",
+   "s": 10.9,
+   "short": "CR 01"
+  }
+ ],
+ "floor_label": "Ground floor",
+ "hub_phrase": "walkway in front of the main stairs"
+}

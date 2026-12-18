@@ -21,6 +21,8 @@ const GEO = {
 const MS_BOX = { x: 450, y: 508, w: 100, h: 48 };
 const HUB_BOX = { x: 410, y: 566, w: 180, h: 46 };
 const DES_BOX = { x: 430, y: 628, w: 140, h: 46 };      // Direct Entry Stairs, drawn below the 1st floor lounge
+const ENTA_BOX = { x: 215, y: 566, w: 175, h: 46 };     // Ground floor Entrance A, left of the walkway
+const ENTB_BOX = { x: 610, y: 566, w: 175, h: 46 };     // Ground floor Entrance B, right of the walkway
 const MAP_H = 630, MAP_H_TALL = 692;                    // the map is taller only on a floor that has the entry stairs
 const SLOT = 48, DEPTH = 52, HALF_CORR = 17;
 const BEND = 6, END = 12;
@@ -47,7 +49,13 @@ function innerNormal(wing, s) {
 }
 function isMS(room) { return room.id.endsWith("-MS"); }
 function isDES(room) { return room.id.endsWith("-DES"); }
-function centreBox(room) { return isMS(room) ? MS_BOX : isDES(room) ? DES_BOX : HUB_BOX; }
+function centreBox(room) {
+    if (isMS(room)) return MS_BOX;
+    if (isDES(room)) return DES_BOX;
+    if (room.id.endsWith("-ENTA")) return ENTA_BOX;
+    if (room.id.endsWith("-ENTB")) return ENTB_BOX;
+    return HUB_BOX;
+}
 function roomCenter(room) {
     if (room.wing === "centre") {
         const b = centreBox(room);
@@ -293,13 +301,13 @@ function chooseDestination(room) {
 
 // The start dialog lists landmarks from ALL floors, each tagged with its floor, so a new
 // visitor does not have to know which floor they are on. Floor chips only narrow the list.
-let dlgFloor = 0;       // 0 = all floors
+let dlgFloor = null;    // null = all floors (0 is the Ground floor)
 function openStartDialog() {
     $("dlgSub").textContent = destination
         ? "Not sure which floor you are on? No problem. Type a room number you can see near you (like CR 34) or pick a landmark. We will show the shortest route to " + destination.name + "."
         : "Type a room number you can see near you (like CR 34) or pick a landmark. Then search where you want to go.";
     $("startFilter").value = "";
-    dlgFloor = 0;
+    dlgFloor = null;
     buildDlgTabs();
     renderStartOptions();
     const dlg = $("startDialog");
@@ -309,7 +317,7 @@ function openStartDialog() {
 function buildDlgTabs() {
     const bar = $("dlgFloors");
     bar.replaceChildren();
-    const chips = [[0, "All floors"]].concat(Object.keys(FLOORS).map((n) => [Number(n), FLOOR_TABS[n]]));
+    const chips = [[null, "All floors"]].concat(Object.keys(FLOORS).map((n) => [Number(n), FLOOR_TABS[n]]));
     chips.forEach(([n, label]) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -336,13 +344,13 @@ function landmarkButton(r) {
 function renderStartOptions() {
     const f = norm($("startFilter").value.trim());
     const options = Object.values(ROOMS).filter((r) =>
-        (!dlgFloor || r.floor === dlgFloor) && !(destination && r.id === destination.id) && r.searchable !== false &&
+        (dlgFloor === null || r.floor === dlgFloor) && !(destination && r.id === destination.id) && r.searchable !== false &&
         (!f || norm([r.name, r.category, r.floor_label].join("|")).includes(f)));
 
     const quick = $("quick");
     quick.replaceChildren();
     if (!f) {
-        options.filter((r) => isMS(r) || (dlgFloor && r.category === "lift")).sort((a, b) => a.floor - b.floor)
+        options.filter((r) => isMS(r) || (dlgFloor !== null && r.category === "lift")).sort((a, b) => a.floor - b.floor)
             .forEach((r) => quick.appendChild(landmarkButton(r)));
     }
 
